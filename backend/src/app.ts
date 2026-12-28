@@ -2,6 +2,8 @@ import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
 import { env } from './config/env';
 import { prisma } from './config/prisma';
+import authRoutes from './routes/authRoutes';
+import { errorHandler } from './middlewares/errorHandler';
 
 /**
  * Création et configuration de l'application Express.
@@ -41,12 +43,18 @@ app.get('/api/health', async (_req: Request, res: Response) => {
   });
 });
 
-// 4. Gestion propre des routes inexistantes (404)
+// 4. Montage des routes API
+app.use('/api/auth', authRoutes);
+
+// 5. Gestion propre des routes inexistantes (404)
 app.use((_req: Request, res: Response) => {
   res.status(404).json({
     success: false,
     message: 'Route API introuvable.',
   });
 });
+
+// 6. Middleware global de gestion des erreurs (doit toujours être placé en dernier)
+app.use(errorHandler);
 
 export default app;
