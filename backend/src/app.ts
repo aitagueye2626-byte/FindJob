@@ -3,6 +3,7 @@ import cors from 'cors';
 import { env } from './config/env';
 import { prisma } from './config/prisma';
 import authRoutes from './routes/authRoutes';
+import referentialRoutes from './routes/referentialRoutes';
 import { errorHandler } from './middlewares/errorHandler';
 
 /**
@@ -45,6 +46,7 @@ app.get('/api/health', async (_req: Request, res: Response) => {
 
 // 4. Montage des routes API
 app.use('/api/auth', authRoutes);
+app.use('/api/referentials', referentialRoutes);
 
 // 5. Gestion propre des routes inexistantes (404)
 app.use((_req: Request, res: Response) => {
