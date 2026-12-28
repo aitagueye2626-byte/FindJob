@@ -1,97 +1,359 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import { RouterLink } from 'vue-router';
-import { CheckCircle2, AlertCircle, Server, ArrowRight } from 'lucide-vue-next';
-import api from '@/services/api';
+import { RouterLink, useRouter } from 'vue-router';
+import {
+  Search,
+  MapPin,
+  Briefcase,
+  Building2,
+  Users,
+  Send,
+  ArrowRight,
+  BadgeCheck,
+  Quote,
+} from 'lucide-vue-next';
+import JobCard from '@/components/jobs/JobCard.vue';
+import { useJobStore } from '@/stores/jobStore';
+import { useAuthStore } from '@/stores/authStore';
+import { useFavoriteStore } from '@/stores/favoriteStore';
+import { getInitials } from '@/utils/formatters';
 
-interface HealthResponse {
-  success: boolean;
-  app: string;
-  environment: string;
-  database: 'connected' | 'disconnected';
-  defaultCurrency: string;
-  timestamp: string;
+const jobStore = useJobStore();
+const authStore = useAuthStore();
+const favoriteStore = useFavoriteStore();
+const router = useRouter();
+
+const searchKeyword = ref('');
+const searchCity = ref('');
+
+const testimonials = [
+  {
+    name: 'Aminata Sow',
+    role: 'Développeuse Frontend à Dakar',
+    quote:
+      "Grâce aux filtres clairs et au suivi des candidatures en temps réel sur FindJob, j'ai décroché mon CDI en moins de trois semaines.",
+  },
+  {
+    name: 'Cheikh Tidiane Ndiaye',
+    role: 'Responsable RH — Secteur Fintech',
+    quote:
+      "L'espace recruteur nous permet de publier nos offres avec une fourchette en FCFA transparente et de qualifier les CV PDF très rapidement.",
+  },
+  {
+    name: 'Mariama Ba',
+    role: 'Analyste Data Junior à Thiès',
+    quote:
+      'Pouvoir centraliser mon profil, mes compétences et mon CV PDF au même endroit rend chaque candidature simple et professionnelle.',
+  },
+];
+
+function handleHeroSearch(): void {
+  const query: Record<string, string> = {};
+  if (searchKeyword.value.trim()) query.q = searchKeyword.value.trim();
+  if (searchCity.value.trim()) query.city = searchCity.value.trim();
+  router.push({ path: '/offres', query });
 }
 
-const apiStatus = ref<'loading' | 'connected' | 'offline'>('loading');
-const healthData = ref<HealthResponse | null>(null);
-
 onMounted(async () => {
-  try {
-    const response = await api.get<HealthResponse>('/health');
-    healthData.value = response.data;
-    apiStatus.value = 'connected';
-  } catch {
-    apiStatus.value = 'offline';
-  }
+  await Promise.all([
+    jobStore.loadPublicOverview(),
+    jobStore.loadJobs({ sort: 'recent' }),
+    jobStore.loadCompanies(),
+    authStore.isCandidate ? favoriteStore.loadFavorites() : Promise.resolve(),
+  ]);
 });
 </script>
 
 <template>
-  <div class="max-w-5xl mx-auto px-4 py-14">
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 md:p-10">
-      <span
-        class="inline-block text-xs font-semibold uppercase tracking-wider text-brand-sky bg-sky-50 px-3 py-1 rounded-full mb-4"
-      >
-        Plateforme de recrutement · Sénégal &amp; International
-      </span>
-
-      <h1 class="text-3xl md:text-4xl font-bold text-brand-navy mb-3">
-        Trouvez le bon poste ou recrutez les meilleurs talents avec FindJob
-      </h1>
-
-      <p class="text-slate-600 leading-relaxed mb-6 max-w-2xl">
-        L'authentification JWT, les 4 espaces (Public, Candidat, Recruteur, Administrateur) et la
-        protection des routes par rôle sont actifs. À l'Étape 5, cette page deviendra la page
-        d'accueil complète avec barre de recherche, offres récentes en FCFA et entreprises partenaires.
-      </p>
-
-      <div class="flex flex-wrap gap-3 mb-8">
-        <RouterLink
-          to="/inscription/candidat"
-          class="inline-flex items-center gap-2 rounded-xl bg-brand-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-navy-light transition"
-        >
-          <span>Je cherche un emploi</span>
-          <ArrowRight class="w-4 h-4" />
-        </RouterLink>
-        <RouterLink
-          to="/inscription/recruteur"
-          class="inline-flex items-center gap-2 rounded-xl bg-brand-sky px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-500 transition"
-        >
-          <span>Je recrute des talents</span>
-          <ArrowRight class="w-4 h-4" />
-        </RouterLink>
-      </div>
-
-      <!-- État API + PostgreSQL -->
-      <div class="rounded-xl border border-slate-200 bg-slate-50 p-5 flex items-start gap-4">
-        <Server class="w-6 h-6 text-brand-navy shrink-0 mt-0.5" />
-        <div class="flex-1">
-          <h2 class="text-sm font-semibold text-brand-navy mb-1">
-            État du système (`GET /api/health`)
-          </h2>
-
-          <p v-if="apiStatus === 'loading'" class="text-sm text-slate-500">
-            Vérification de la connexion au serveur Express...
+  <div>
+    <!-- 1. HERO & BARRE DE RECHERCHE D'EMPLOI -->
+    <section class="bg-gradient-to-br from-brand-navy via-slate-900 to-brand-navy-light text-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-22">
+        <div class="max-w-3xl">
+          <span
+            class="inline-block text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 mb-5"
+          >
+            Recrutement au Sénégal &amp; à l'international
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-4">
+            Accélérez votre carrière ou recrutez vos prochains talents avec
+            <span class="text-brand-sky-light">FindJob</span>
+          </h1>
+          <p class="text-base sm:text-lg text-slate-300 leading-relaxed mb-8">
+            Découvrez des opportunités vérifiées avec rémunération transparente en
+            <strong>FCFA</strong>, postulez en quelques clics et suivez chacune de vos candidatures.
           </p>
 
-          <div
-            v-else-if="apiStatus === 'connected' && healthData"
-            class="flex items-center gap-2 text-sm text-status-accepted font-medium"
+          <!-- Barre de recherche -->
+          <form
+            class="bg-white rounded-2xl p-2.5 shadow-xl flex flex-col sm:flex-row gap-2"
+            @submit.prevent="handleHeroSearch"
           >
-            <CheckCircle2 class="w-4 h-4" />
-            <span>
-              {{ healthData.app }} connecté · PostgreSQL : {{ healthData.database }} · Devise :
-              {{ healthData.defaultCurrency }}
-            </span>
-          </div>
+            <div class="flex-1 flex items-center gap-2.5 px-3 py-2">
+              <Search class="w-5 h-5 text-brand-sky shrink-0" />
+              <input
+                v-model="searchKeyword"
+                type="text"
+                placeholder="Intitulé du poste, compétence ou entreprise..."
+                class="w-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
+              />
+            </div>
 
-          <div v-else class="flex items-center gap-2 text-sm text-status-pending font-medium">
-            <AlertCircle class="w-4 h-4" />
-            <span>API Backend hors ligne sur le port 4000.</span>
+            <div
+              class="sm:w-52 flex items-center gap-2.5 px-3 py-2 border-t sm:border-t-0 sm:border-l border-slate-200"
+            >
+              <MapPin class="w-5 h-5 text-brand-sky shrink-0" />
+              <input
+                v-model="searchCity"
+                type="text"
+                placeholder="Ville (ex: Dakar)"
+                class="w-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="rounded-xl bg-brand-sky px-6 py-3 text-sm font-semibold text-white hover:bg-sky-500 transition cursor-pointer shrink-0"
+            >
+              Rechercher
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. STATISTIQUES DE LA PLATEFORME -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 -mt-8 relative z-10">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-sky-50 text-brand-sky flex items-center justify-center">
+            <Briefcase class="w-5 h-5" />
+          </div>
+          <div>
+            <p class="text-2xl font-extrabold text-brand-navy">{{ jobStore.stats.publishedJobs }}</p>
+            <p class="text-xs font-medium text-slate-500">Offres disponibles</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-sky-50 text-brand-sky flex items-center justify-center">
+            <Building2 class="w-5 h-5" />
+          </div>
+          <div>
+            <p class="text-2xl font-extrabold text-brand-navy">{{ jobStore.stats.activeCompanies }}</p>
+            <p class="text-xs font-medium text-slate-500">Entreprises inscrites</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-status-accepted flex items-center justify-center">
+            <Users class="w-5 h-5" />
+          </div>
+          <div>
+            <p class="text-2xl font-extrabold text-brand-navy">{{ jobStore.stats.candidatesCount }}</p>
+            <p class="text-xs font-medium text-slate-500">Candidats inscrits</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-status-pending flex items-center justify-center">
+            <Send class="w-5 h-5" />
+          </div>
+          <div>
+            <p class="text-2xl font-extrabold text-brand-navy">{{ jobStore.stats.applicationsCount }}</p>
+            <p class="text-xs font-medium text-slate-500">Candidatures envoyées</p>
           </div>
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- 3. OFFRES RÉCENTES -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-sky">
+            Opportunités récentes
+          </span>
+          <h2 class="text-2xl font-bold text-brand-navy mt-1">Dernières offres publiées</h2>
+        </div>
+        <RouterLink
+          to="/offres"
+          class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-sky hover:underline"
+        >
+          <span>Voir toutes les offres</span>
+          <ArrowRight class="w-4 h-4" />
+        </RouterLink>
+      </div>
+
+      <div v-if="jobStore.jobs.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <JobCard v-for="job in jobStore.jobs.slice(0, 6)" :key="job.id" :job="job" />
+      </div>
+
+      <div
+        v-else
+        class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center"
+      >
+        <p class="text-base font-semibold text-brand-navy mb-1">
+          Aucune offre publiée pour le moment
+        </p>
+        <p class="text-sm text-slate-500 mb-5">
+          Les premières offres publiées par les recruteurs apparaîtront automatiquement ici.
+        </p>
+        <RouterLink
+          to="/inscription/recruteur"
+          class="inline-flex items-center gap-2 rounded-xl bg-brand-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-navy-light transition"
+        >
+          <span>Publier la première offre</span>
+          <ArrowRight class="w-4 h-4" />
+        </RouterLink>
+      </div>
+    </section>
+
+    <!-- 4. CATÉGORIES D'EMPLOIS -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-16">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-sky">
+          Explorer par métier
+        </span>
+        <h2 class="text-2xl font-bold text-brand-navy mt-1">Catégories d'emplois</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <RouterLink
+          v-for="cat in jobStore.categories"
+          :key="cat.id"
+          :to="{ path: '/offres', query: { categoryId: cat.id } }"
+          class="bg-white rounded-xl border border-slate-200 p-4 hover:border-brand-sky hover:shadow-sm transition flex flex-col justify-between gap-2"
+        >
+          <p class="text-sm font-semibold text-brand-navy leading-snug">{{ cat.name }}</p>
+          <span class="text-xs font-medium text-brand-sky">
+            {{ cat.jobsCount }} offre{{ cat.jobsCount > 1 ? 's' : '' }}
+          </span>
+        </RouterLink>
+      </div>
+    </section>
+
+    <!-- 5. ENTREPRISES PARTENAIRES -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-sky">
+            Écosystème
+          </span>
+          <h2 class="text-2xl font-bold text-brand-navy mt-1">Entreprises partenaires</h2>
+        </div>
+        <RouterLink
+          to="/entreprises"
+          class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-sky hover:underline"
+        >
+          <span>Toutes les entreprises</span>
+          <ArrowRight class="w-4 h-4" />
+        </RouterLink>
+      </div>
+
+      <div
+        v-if="jobStore.companies.length > 0"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+      >
+        <RouterLink
+          v-for="company in jobStore.companies.slice(0, 8)"
+          :key="company.id"
+          :to="`/entreprises/${company.id}`"
+          class="bg-white rounded-2xl border border-slate-200 p-5 hover:border-sky-200 hover:shadow-sm transition flex items-center gap-3.5"
+        >
+          <div
+            class="w-12 h-12 rounded-xl bg-brand-navy text-white font-bold text-sm flex items-center justify-center shrink-0 overflow-hidden"
+          >
+            <img
+              v-if="company.logoUrl"
+              :src="company.logoUrl"
+              :alt="company.name"
+              class="w-full h-full object-cover"
+            />
+            <span v-else>{{ getInitials(company.name) }}</span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1">
+              <p class="font-bold text-brand-navy truncate">{{ company.name }}</p>
+              <BadgeCheck
+                v-if="company.verificationStatus === 'VERIFIED'"
+                class="w-4 h-4 text-brand-sky shrink-0"
+              />
+            </div>
+            <p class="text-xs text-slate-500 truncate">
+              {{ company.city }} · {{ company._count?.jobs ?? 0 }} offre(s)
+            </p>
+          </div>
+        </RouterLink>
+      </div>
+
+      <div v-else class="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">
+        Aucune entreprise inscrite pour l'instant.
+      </div>
+    </section>
+
+    <!-- 6. TÉMOIGNAGES -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-16">
+      <div class="mb-6">
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-sky">
+          Retours d'expérience
+        </span>
+        <h2 class="text-2xl font-bold text-brand-navy mt-1">Ils utilisent FindJob</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <article
+          v-for="item in testimonials"
+          :key="item.name"
+          class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between gap-4"
+        >
+          <div>
+            <Quote class="w-7 h-7 text-sky-200 mb-3" />
+            <p class="text-sm text-slate-600 leading-relaxed">« {{ item.quote }} »</p>
+          </div>
+          <div class="pt-3 border-t border-slate-100">
+            <p class="text-sm font-bold text-brand-navy">{{ item.name }}</p>
+            <p class="text-xs text-slate-500">{{ item.role }}</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 7. APPEL À L'ACTION (INSCRIPTION & CONNEXION) -->
+    <section v-if="!authStore.isAuthenticated" class="max-w-7xl mx-auto px-4 sm:px-6 pt-16">
+      <div
+        class="rounded-3xl bg-brand-navy text-white p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6"
+      >
+        <div class="max-w-xl">
+          <h2 class="text-2xl sm:text-3xl font-bold mb-2">
+            Prêt à rejoindre FindJob dès aujourd'hui ?
+          </h2>
+          <p class="text-sm sm:text-base text-slate-300">
+            Créez gratuitement votre espace candidat ou publiez vos premières offres en tant que
+            recruteur.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <RouterLink
+            to="/inscription/candidat"
+            class="rounded-xl bg-brand-sky px-5 py-3 text-sm font-semibold text-white hover:bg-sky-500 transition"
+          >
+            Créer un compte Candidat
+          </RouterLink>
+          <RouterLink
+            to="/inscription/recruteur"
+            class="rounded-xl bg-white text-brand-navy px-5 py-3 text-sm font-semibold hover:bg-slate-100 transition"
+          >
+            Espace Recruteur
+          </RouterLink>
+          <RouterLink
+            to="/connexion"
+            class="rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 transition"
+          >
+            Se connecter
+          </RouterLink>
+        </div>
+      </div>
+    </section>
   </div>
 </template>

@@ -5,6 +5,10 @@ import RecruiterLayout from '@/layouts/RecruiterLayout.vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 
 import HomeView from '@/views/public/HomeView.vue';
+import JobsListView from '@/views/public/JobsListView.vue';
+import JobDetailView from '@/views/public/JobDetailView.vue';
+import CompaniesListView from '@/views/public/CompaniesListView.vue';
+import CompanyDetailView from '@/views/public/CompanyDetailView.vue';
 import LoginView from '@/views/auth/LoginView.vue';
 import RegisterCandidateView from '@/views/auth/RegisterCandidateView.vue';
 import RegisterRecruiterView from '@/views/auth/RegisterRecruiterView.vue';
@@ -41,26 +45,26 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'offres',
         name: 'public-jobs',
-        component: SectionPlaceholder,
-        props: {
-          title: "Catalogue des offres d'emploi",
-          stepLabel: 'Prévu à l’Étape 5',
-          description:
-            "Liste des offres publiées avec recherche, filtres multicritères (ville, catégorie, contrat, expérience, salaire en FCFA) et tri par date.",
-        },
+        component: JobsListView,
         meta: { title: "Offres d'emploi" },
+      },
+      {
+        path: 'offres/:id',
+        name: 'public-job-detail',
+        component: JobDetailView,
+        meta: { title: "Détail de l'offre" },
       },
       {
         path: 'entreprises',
         name: 'public-companies',
-        component: SectionPlaceholder,
-        props: {
-          title: 'Entreprises partenaires',
-          stepLabel: 'Prévu à l’Étape 5',
-          description:
-            'Annuaire et profils détaillés des entreprises qui recrutent sur FindJob.',
-        },
+        component: CompaniesListView,
         meta: { title: 'Entreprises' },
+      },
+      {
+        path: 'entreprises/:id',
+        name: 'public-company-detail',
+        component: CompanyDetailView,
+        meta: { title: 'Profil Entreprise' },
       },
       {
         path: 'connexion',
