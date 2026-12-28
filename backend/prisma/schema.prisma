@@ -1,0 +1,364 @@
+// ============================================================================
+// SCHÉMA PRISMA — FINDJOB (PostgreSQL)
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ----------------------------------------------------------------------------
+// 1. ÉNUMÉRATIONS (Valeurs contrôlées par PostgreSQL et TypeScript)
+// ----------------------------------------------------------------------------
+
+enum Role {
+  CANDIDATE
+  RECRUITER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  SUSPENDED
+}
+
+enum ContractType {
+  CDI
+  CDD
+  STAGE
+  ALTERNANCE
+  FREELANCE
+}
+
+enum ExperienceLevel {
+  DEBUTANT
+  JUNIOR
+  INTERMEDIAIRE
+  SENIOR
+  EXPERT
+}
+
+enum JobStatus {
+  PENDING
+  PUBLISHED
+  PAUSED
+  CLOSED
+  REJECTED
+}
+
+enum ApplicationStatus {
+  PENDING
+  REVIEWING
+  SHORTLISTED
+  INTERVIEW
+  ACCEPTED
+  REJECTED
+}
+
+enum ReportTargetType {
+  JOB
+  COMPANY
+  USER
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+// ----------------------------------------------------------------------------
+// 2. UTILISATEURS & PROFILS
+// ----------------------------------------------------------------------------
+
+model User {
+  id                  String    @id @default(uuid())
+  email               String    @unique
+  passwordHash        String
+  role                Role
+  status              UserStatus @default(ACTIVE)
+  resetToken          String?
+  resetTokenExpiresAt DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  // Relations 1-1 selon le rôle
+  candidateProfile CandidateProfile?
+  recruiterProfile RecruiterProfile?
+
+  // Relations d'activité
+  favorites      Favorite[]
+  notifications  Notification[]
+  reportsCreated Report[]       @relation("ReporterReports")
+  reportsHandled Report[]       @relation("AdminHandledReports")
+  auditLogs      AuditLog[]
+
+  @@index([role, status])
+}
+
+model CandidateProfile {
+  id           String   @id @default(uuid())
+  userId       String   @unique
+  firstName    String
+  lastName     String
+  photoUrl     String?
+  phone        String?
+  address      String?
+  city         String?
+  bio          String?
+  cvUrl        String?
+  cvFileName   String?
+  languages    String[] @default([])
+  linkedinUrl  String?
+  githubUrl    String?
+  portfolioUrl String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills       Skill[]       @relation("CandidateSkills")
+  experiences  Experience[]
+  educations   Education[]
+  applications Application[]
+}
+
+model RecruiterProfile {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  companyId String
+  firstName String
+  lastName  String
+  position  String?
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  jobs    Job[]
+}
+
+// ----------------------------------------------------------------------------
+// 3. PARCOURS CANDIDAT (EXPÉRIENCES, FORMATIONS & COMPÉTENCES)
+// ----------------------------------------------------------------------------
+
+model Skill {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now())
+
+  candidates CandidateProfile[] @relation("CandidateSkills")
+  jobs       Job[]              @relation("JobSkills")
+}
+
+model Experience {
+  id          String    @id @default(uuid())
+  candidateId String
+  title       String
+  companyName String
+  location    String?
+  startDate   DateTime
+  endDate     DateTime?
+  isCurrent   Boolean   @default(false)
+  description String?
+  createdAt   DateTime  @default(now())
+
+  candidate CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+}
+
+model Education {
+  id           String    @id @default(uuid())
+  candidateId  String
+  degree       String
+  school       String
+  fieldOfStudy String?
+  startDate    DateTime
+  endDate      DateTime?
+  description  String?
+  createdAt    DateTime  @default(now())
+
+  candidate CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+}
+
+// ----------------------------------------------------------------------------
+// 4. ENTREPRISES & OFFRES D'EMPLOI
+// ----------------------------------------------------------------------------
+
+model Sector {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  slug      String    @unique
+  createdAt DateTime  @default(now())
+  companies Company[]
+}
+
+model JobCategory {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  jobs      Job[]
+}
+
+model Company {
+  id                 String             @id @default(uuid())
+  name               String
+  logoUrl            String?
+  sectorId           String?
+  address            String?
+  city               String
+  country            String             @default("Sénégal")
+  description        String?
+  website            String?
+  phone              String?
+  contactEmail       String?
+  verificationStatus VerificationStatus @default(PENDING)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  sector     Sector?            @relation(fields: [sectorId], references: [id], onDelete: SetNull)
+  recruiters RecruiterProfile[]
+  jobs       Job[]
+
+  @@index([city])
+  @@index([verificationStatus])
+}
+
+model Job {
+  id              String          @id @default(uuid())
+  companyId       String
+  categoryId      String?
+  createdById     String?
+  title           String
+  description     String
+  missions        String
+  city            String
+  country         String          @default("Sénégal")
+  contractType    ContractType
+  experienceLevel ExperienceLevel
+  salaryMin       Int?
+  salaryMax       Int?
+  currency        String          @default("FCFA")
+  deadline        DateTime?
+  status          JobStatus       @default(PENDING)
+  rejectionReason String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  company      Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  category     JobCategory?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdBy    RecruiterProfile? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  skills       Skill[]           @relation("JobSkills")
+  applications Application[]
+  favorites    Favorite[]
+
+  @@index([status, createdAt])
+  @@index([city, contractType])
+}
+
+// ----------------------------------------------------------------------------
+// 5. CANDIDATURES, FAVORIS & NOTIFICATIONS
+// ----------------------------------------------------------------------------
+
+model Application {
+  id            String            @id @default(uuid())
+  jobId         String
+  candidateId   String
+  coverLetter   String?
+  cvUrl         String?
+  status        ApplicationStatus @default(PENDING)
+  internalNotes String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  job       Job              @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  candidate CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  // Un candidat ne peut postuler qu'une seule fois à la même offre
+  @@unique([jobId, candidateId])
+  @@index([status])
+}
+
+model Favorite {
+  id        String   @id @default(uuid())
+  userId    String
+  jobId     String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job  Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, jobId])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  message   String
+  type      String
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+}
+
+// ----------------------------------------------------------------------------
+// 6. ESPACE ADMINISTRATEUR (SIGNALEMENTS, JOURNAL D'AUDIT & PARAMÈTRES)
+// ----------------------------------------------------------------------------
+
+model Report {
+  id                String           @id @default(uuid())
+  reporterId        String
+  targetType        ReportTargetType
+  targetId          String
+  reason            String
+  details           String?
+  status            ReportStatus     @default(OPEN)
+  adminDecisionNote String?
+  handledById       String?
+  handledAt         DateTime?
+  createdAt         DateTime         @default(now())
+
+  reporter  User  @relation("ReporterReports", fields: [reporterId], references: [id], onDelete: Cascade)
+  handledBy User? @relation("AdminHandledReports", fields: [handledById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  adminId    String
+  action     String
+  targetType String
+  targetId   String
+  details    Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  admin User @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId, createdAt])
+}
+
+model PlatformSetting {
+  key         String   @id
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+}

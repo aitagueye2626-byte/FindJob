@@ -1,6 +1,7 @@
 import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
 import { env } from './config/env';
+import { prisma } from './config/prisma';
 
 /**
  * Création et configuration de l'application Express.
@@ -20,12 +21,21 @@ app.use(
 // 2. Permettre à Express de lire le corps JSON des requêtes POST / PUT / PATCH
 app.use(express.json());
 
-// 3. Route de vérification (Healthcheck) pour tester que l'API répond
-app.get('/api/health', (_req: Request, res: Response) => {
+// 3. Route de vérification (Healthcheck) pour tester que l'API et PostgreSQL répondent
+app.get('/api/health', async (_req: Request, res: Response) => {
+  let databaseStatus: 'connected' | 'disconnected' = 'disconnected';
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    databaseStatus = 'connected';
+  } catch {
+    databaseStatus = 'disconnected';
+  }
+
   res.status(200).json({
     success: true,
     app: 'FindJob API',
     environment: env.nodeEnv,
+    database: databaseStatus,
     defaultCurrency: 'FCFA',
     timestamp: new Date().toISOString(),
   });

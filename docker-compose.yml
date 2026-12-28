@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: findjob-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: findjob
+      POSTGRES_PASSWORD: findjob_dev_password
+      POSTGRES_DB: findjob_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - findjob_pgdata:/var/lib/postgresql/data
+
+volumes:
+  findjob_pgdata:
