@@ -12,8 +12,8 @@ const router = useRouter();
 const route = useRoute();
 
 const form = reactive({
-  email: '',
-  password: '',
+  email: 'candidat@gmail.com',
+  password: 'Password123!',
 });
 const errorMessage = ref('');
 
