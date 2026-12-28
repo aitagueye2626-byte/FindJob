@@ -19,6 +19,11 @@ import CandidateProfileView from '@/views/candidate/CandidateProfileView.vue';
 import CandidateCvView from '@/views/candidate/CandidateCvView.vue';
 import CandidateApplicationsView from '@/views/candidate/CandidateApplicationsView.vue';
 import CandidateFavoritesView from '@/views/candidate/CandidateFavoritesView.vue';
+import RecruiterDashboardView from '@/views/recruiter/RecruiterDashboardView.vue';
+import CompanyProfileView from '@/views/recruiter/CompanyProfileView.vue';
+import RecruiterJobsView from '@/views/recruiter/RecruiterJobsView.vue';
+import RecruiterJobFormView from '@/views/recruiter/RecruiterJobFormView.vue';
+import RecruiterApplicationsView from '@/views/recruiter/RecruiterApplicationsView.vue';
 import SectionPlaceholder from '@/components/common/SectionPlaceholder.vue';
 
 import { useAuthStore } from '@/stores/authStore';
@@ -154,60 +159,37 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'dashboard',
         name: 'recruiter-dashboard',
-        component: SectionPlaceholder,
-        props: {
-          title: 'Tableau de bord Recruteur',
-          stepLabel: 'Espace Recruteur · Étape 7',
-          description:
-            "Vue d'ensemble de vos offres publiées, candidatures reçues, en attente et candidats retenus.",
-        },
+        component: RecruiterDashboardView,
         meta: { title: 'Dashboard Recruteur' },
       },
       {
         path: 'entreprise',
         name: 'recruiter-company',
-        component: SectionPlaceholder,
-        props: {
-          title: 'Profil de mon entreprise',
-          stepLabel: 'Espace Recruteur · Étape 7',
-          description:
-            'Informations publiques, logo, secteur, coordonnées et statut de vérification de votre entreprise.',
-        },
+        component: CompanyProfileView,
         meta: { title: 'Profil Entreprise' },
       },
       {
         path: 'offres',
         name: 'recruiter-jobs',
-        component: SectionPlaceholder,
-        props: {
-          title: 'Gestion de mes offres',
-          stepLabel: 'Espace Recruteur · Étape 7',
-          description:
-            'Publiez, modifiez, mettez en pause ou supprimez vos offres et suivez les candidatures reçues.',
-        },
+        component: RecruiterJobsView,
         meta: { title: 'Mes offres' },
       },
       {
         path: 'offres/nouvelle',
         name: 'recruiter-job-create',
-        component: SectionPlaceholder,
-        props: {
-          title: 'Publier une nouvelle offre',
-          stepLabel: 'Espace Recruteur · Étape 7',
-          description: 'Formulaire complet de création d’offre d’emploi avec rémunération en FCFA.',
-        },
+        component: RecruiterJobFormView,
         meta: { title: 'Nouvelle offre' },
+      },
+      {
+        path: 'offres/:id/modifier',
+        name: 'recruiter-job-edit',
+        component: RecruiterJobFormView,
+        meta: { title: "Modifier l'offre" },
       },
       {
         path: 'candidatures',
         name: 'recruiter-applications',
-        component: SectionPlaceholder,
-        props: {
-          title: 'Candidatures reçues',
-          stepLabel: 'Espace Recruteur · Étape 7',
-          description:
-            'Consultez les profils candidats, téléchargez leurs CV, modifiez les statuts et ajoutez des notes internes.',
-        },
+        component: RecruiterApplicationsView,
         meta: { title: 'Candidatures reçues' },
       },
     ],
