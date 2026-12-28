@@ -20,10 +20,27 @@ import { errorHandler } from './middlewares/errorHandler';
  */
 const app: Application = express();
 
-// 1. Autoriser le Frontend Vue.js à appeler notre API
+// 1. Autoriser le Frontend Vue.js à appeler notre API (supporte plusieurs origines séparées par des virgules)
+const allowedOrigins = new Set(
+  env.frontendUrl
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean)
+);
+if (env.nodeEnv !== 'production') {
+  allowedOrigins.add('http://localhost:5173');
+  allowedOrigins.add('http://127.0.0.1:5173');
+}
+
 app.use(
   cors({
-    origin: env.frontendUrl,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.has(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('Origine non autorisée par CORS'));
+      }
+    },
     credentials: true,
   })
 );
