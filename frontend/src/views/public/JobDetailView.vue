@@ -12,12 +12,13 @@ import {
   Send,
   BadgeCheck,
   Building2,
+  Flag,
 } from 'lucide-vue-next';
 import { useJobStore } from '@/stores/jobStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useFavoriteStore } from '@/stores/favoriteStore';
 import { useNotificationStore } from '@/stores/notificationStore';
-import { extractApiError } from '@/services/api';
+import api, { extractApiError } from '@/services/api';
 import {
   CONTRACT_LABELS,
   EXPERIENCE_LABELS,
@@ -34,6 +35,25 @@ const favoriteStore = useFavoriteStore();
 const notificationStore = useNotificationStore();
 
 const errorMessage = ref('');
+const reportOpen = ref(false);
+const reportReason = ref('');
+
+async function handleReportJob(): Promise<void> {
+  const job = jobStore.currentJob;
+  if (!job || !reportReason.value.trim()) return;
+  try {
+    await api.post('/reports', {
+      targetType: 'JOB',
+      targetId: job.id,
+      reason: reportReason.value.trim(),
+    });
+    notificationStore.success('Merci, votre signalement a été transmis aux administrateurs.');
+    reportOpen.value = false;
+    reportReason.value = '';
+  } catch (error) {
+    notificationStore.error(extractApiError(error));
+  }
+}
 
 async function handleToggleFavorite(): Promise<void> {
   const job = jobStore.currentJob;
@@ -277,6 +297,33 @@ onMounted(async () => {
           <p class="text-xs text-center text-slate-400 pt-1">
             Publiée le {{ formatDateFr(jobStore.currentJob.createdAt) }}
           </p>
+
+          <button
+            v-if="authStore.isAuthenticated"
+            type="button"
+            class="w-full inline-flex items-center justify-center gap-1.5 text-xs font-medium text-slate-400 hover:text-status-rejected pt-1 cursor-pointer"
+            @click="reportOpen = !reportOpen"
+          >
+            <Flag class="w-3.5 h-3.5" />
+            <span>Signaler cette annonce</span>
+          </button>
+
+          <form v-if="reportOpen" class="pt-2 space-y-2" @submit.prevent="handleReportJob">
+            <input
+              v-model="reportReason"
+              type="text"
+              required
+              minlength="3"
+              placeholder="Motif du signalement..."
+              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+            />
+            <button
+              type="submit"
+              class="w-full rounded-lg bg-status-rejected py-1.5 text-xs font-semibold text-white cursor-pointer"
+            >
+              Envoyer le signalement
+            </button>
+          </form>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
