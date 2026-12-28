@@ -24,7 +24,13 @@ import CompanyProfileView from '@/views/recruiter/CompanyProfileView.vue';
 import RecruiterJobsView from '@/views/recruiter/RecruiterJobsView.vue';
 import RecruiterJobFormView from '@/views/recruiter/RecruiterJobFormView.vue';
 import RecruiterApplicationsView from '@/views/recruiter/RecruiterApplicationsView.vue';
-import SectionPlaceholder from '@/components/common/SectionPlaceholder.vue';
+import AdminDashboardView from '@/views/admin/AdminDashboardView.vue';
+import AdminUsersView from '@/views/admin/AdminUsersView.vue';
+import AdminJobsView from '@/views/admin/AdminJobsView.vue';
+import AdminCompaniesView from '@/views/admin/AdminCompaniesView.vue';
+import AdminReportsView from '@/views/admin/AdminReportsView.vue';
+import AdminStatsView from '@/views/admin/AdminStatsView.vue';
+import AdminSettingsView from '@/views/admin/AdminSettingsView.vue';
 
 import { useAuthStore } from '@/stores/authStore';
 import { useNotificationStore } from '@/stores/notificationStore';
@@ -205,79 +211,43 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'dashboard',
         name: 'admin-dashboard',
-        component: SectionPlaceholder,
-        props: {
-          title: 'Dashboard Administrateur',
-          stepLabel: 'Espace Administrateur · Étape 8',
-          description:
-            'Indicateurs globaux (candidats, recruteurs, entreprises, offres, candidatures), graphiques et activités récentes.',
-        },
+        component: AdminDashboardView,
         meta: { title: 'Administration' },
       },
       {
         path: 'utilisateurs',
         name: 'admin-users',
-        component: SectionPlaceholder,
-        props: {
-          title: 'Gestion des utilisateurs',
-          stepLabel: 'Espace Administrateur · Étape 8',
-          description: 'Recherche, filtrage, édition, suspension / réactivation et suppression de comptes.',
-        },
+        component: AdminUsersView,
         meta: { title: 'Admin · Utilisateurs' },
       },
       {
         path: 'offres',
         name: 'admin-jobs',
-        component: SectionPlaceholder,
-        props: {
-          title: "Modération des offres d'emploi",
-          stepLabel: 'Espace Administrateur · Étape 8',
-          description: 'Validation ou refus des offres en attente et gestion globale des annonces.',
-        },
+        component: AdminJobsView,
         meta: { title: 'Admin · Offres' },
       },
       {
         path: 'entreprises',
         name: 'admin-companies',
-        component: SectionPlaceholder,
-        props: {
-          title: 'Vérification des entreprises',
-          stepLabel: 'Espace Administrateur · Étape 8',
-          description: 'Attribution du statut vérifié et suspension des entreprises frauduleuses.',
-        },
+        component: AdminCompaniesView,
         meta: { title: 'Admin · Entreprises' },
       },
       {
         path: 'signalements',
         name: 'admin-reports',
-        component: SectionPlaceholder,
-        props: {
-          title: 'Gestion des signalements',
-          stepLabel: 'Espace Administrateur · Étape 8',
-          description: 'Traitement des annonces et comptes signalés avec historique des décisions.',
-        },
+        component: AdminReportsView,
         meta: { title: 'Admin · Signalements' },
       },
       {
         path: 'rapports',
         name: 'admin-reports-stats',
-        component: SectionPlaceholder,
-        props: {
-          title: 'Statistiques & Rapports',
-          stepLabel: 'Espace Administrateur · Étape 8',
-          description: 'Évolution des inscriptions, offres par secteur, activité recruteurs et export CSV.',
-        },
+        component: AdminStatsView,
         meta: { title: 'Admin · Rapports' },
       },
       {
         path: 'parametres',
         name: 'admin-settings',
-        component: SectionPlaceholder,
-        props: {
-          title: 'Paramètres de la plateforme',
-          stepLabel: 'Espace Administrateur · Étape 8',
-          description: 'Gestion des secteurs d’activité, catégories d’emploi, compétences et configuration générale.',
-        },
+        component: AdminSettingsView,
         meta: { title: 'Admin · Paramètres' },
       },
     ],
