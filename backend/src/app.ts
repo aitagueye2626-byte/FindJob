@@ -6,6 +6,9 @@ import authRoutes from './routes/authRoutes';
 import referentialRoutes from './routes/referentialRoutes';
 import publicRoutes from './routes/publicRoutes';
 import favoriteRoutes from './routes/favoriteRoutes';
+import candidateRoutes from './routes/candidateRoutes';
+import fileRoutes from './routes/fileRoutes';
+import reportRoutes from './routes/reportRoutes';
 import { errorHandler } from './middlewares/errorHandler';
 
 /**
@@ -50,6 +53,9 @@ app.get('/api/health', async (_req: Request, res: Response) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/referentials', referentialRoutes);
 app.use('/api/favorites', favoriteRoutes);
+app.use('/api/candidate', candidateRoutes);
+app.use('/api/files', fileRoutes);
+app.use('/api/reports', reportRoutes);
 app.use('/api', publicRoutes);
 
 // 5. Gestion propre des routes inexistantes (404)

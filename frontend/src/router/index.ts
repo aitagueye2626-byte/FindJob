@@ -14,6 +14,11 @@ import RegisterCandidateView from '@/views/auth/RegisterCandidateView.vue';
 import RegisterRecruiterView from '@/views/auth/RegisterRecruiterView.vue';
 import ForgotPasswordView from '@/views/auth/ForgotPasswordView.vue';
 import ResetPasswordView from '@/views/auth/ResetPasswordView.vue';
+import CandidateDashboardView from '@/views/candidate/CandidateDashboardView.vue';
+import CandidateProfileView from '@/views/candidate/CandidateProfileView.vue';
+import CandidateCvView from '@/views/candidate/CandidateCvView.vue';
+import CandidateApplicationsView from '@/views/candidate/CandidateApplicationsView.vue';
+import CandidateFavoritesView from '@/views/candidate/CandidateFavoritesView.vue';
 import SectionPlaceholder from '@/components/common/SectionPlaceholder.vue';
 
 import { useAuthStore } from '@/stores/authStore';
@@ -109,59 +114,31 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'dashboard',
         name: 'candidate-dashboard',
-        component: SectionPlaceholder,
-        props: {
-          title: 'Tableau de bord Candidat',
-          stepLabel: 'Espace Candidat · Étape 6',
-          description:
-            'Statistiques de vos candidatures (envoyées, en attente, acceptées, refusées) et offres recommandées.',
-        },
+        component: CandidateDashboardView,
         meta: { title: 'Dashboard Candidat' },
       },
       {
         path: 'profil',
         name: 'candidate-profile',
-        component: SectionPlaceholder,
-        props: {
-          title: 'Mon profil professionnel',
-          stepLabel: 'Espace Candidat · Étape 6',
-          description:
-            'Gestion de vos informations personnelles, biographie, compétences, expériences, formations et langues.',
-        },
+        component: CandidateProfileView,
         meta: { title: 'Profil Candidat' },
       },
       {
         path: 'cv',
         name: 'candidate-cv',
-        component: SectionPlaceholder,
-        props: {
-          title: 'Gestion de mon CV PDF',
-          stepLabel: 'Espace Candidat · Étape 6',
-          description: 'Importation, consultation, remplacement et téléchargement sécurisé de votre CV.',
-        },
+        component: CandidateCvView,
         meta: { title: 'Mon CV' },
       },
       {
         path: 'candidatures',
         name: 'candidate-applications',
-        component: SectionPlaceholder,
-        props: {
-          title: 'Mes candidatures',
-          stepLabel: 'Espace Candidat · Étape 6',
-          description:
-            'Suivi de toutes vos candidatures et de leur statut en temps réel.',
-        },
+        component: CandidateApplicationsView,
         meta: { title: 'Mes candidatures' },
       },
       {
         path: 'favoris',
         name: 'candidate-favorites',
-        component: SectionPlaceholder,
-        props: {
-          title: 'Mes offres favorites',
-          stepLabel: 'Espace Candidat · Étape 6',
-          description: 'Retrouvez ici les offres que vous avez sauvegardées.',
-        },
+        component: CandidateFavoritesView,
         meta: { title: 'Mes favoris' },
       },
     ],
