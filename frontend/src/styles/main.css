@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+/*
+ * Identité visuelle FindJob (Cahier des charges — Section 4)
+ * - Bleu nuit : couleur principale (brand-navy)
+ * - Bleu clair : couleur secondaire (brand-sky)
+ * - Blanc : arrière-plan des cartes
+ * - Gris clair : arrière-plan général (#f8fafc)
+ * - Statuts : Vert (accepté), Orange (en attente), Rouge (refusé)
+ */
+@theme {
+  --color-brand-navy: #0f172a;
+  --color-brand-navy-light: #1e3a8a;
+  --color-brand-sky: #0284c7;
+  --color-brand-sky-light: #38bdf8;
+  --color-status-accepted: #16a34a;
+  --color-status-pending: #ea580c;
+  --color-status-rejected: #dc2626;
+}

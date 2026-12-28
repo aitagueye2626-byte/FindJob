@@ -1,0 +1,20 @@
+# Dépendances
+node_modules/
+
+# Fichiers compilés
+dist/
+build/
+
+# Variables d'environnement (ne jamais publier les secrets)
+.env
+.env.local
+.env.*.local
+
+# Fichiers privés uploadés (CV PDF, logos locaux)
+backend/uploads/
+uploads/
+
+# Journaux et fichiers système
+*.log
+.DS_Store
+.vscode/
