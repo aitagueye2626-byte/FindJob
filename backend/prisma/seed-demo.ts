@@ -77,6 +77,16 @@ function writeMinimalValidPdf(filename: string, titleText: string, subtitleText:
 }
 
 async function main(): Promise<void> {
+  const forceReset = process.argv.includes('--reset');
+  const alreadySeeded = await prisma.user.findUnique({
+    where: { email: 'recruteur@gmail.com' },
+  });
+
+  if (alreadySeeded && !forceReset) {
+    console.log('✓ Données de démonstration déjà présentes (utilisez --reset pour réinitialiser).');
+    return;
+  }
+
   console.log('--- Peuplement des données de démonstration FindJob ---');
 
   const passwordHash = await bcrypt.hash('Password123!', 12);

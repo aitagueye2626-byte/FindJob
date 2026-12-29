@@ -24,11 +24,11 @@ async function main(): Promise<void> {
 
   // 1. Création sécurisée du compte ADMINISTRATEUR initial (jamais via inscription publique)
   const adminEmail = (process.env.ADMIN_EMAIL || 'aitagueye2626@gmail.com').trim().toLowerCase();
-  const adminPassword = process.env.ADMIN_INITIAL_PASSWORD;
+  const adminPassword = process.env.ADMIN_INITIAL_PASSWORD || 'ChangeMeAdmin123!';
 
-  if (!adminPassword || adminPassword.length < 8) {
+  if (adminPassword.length < 8) {
     throw new Error(
-      'ADMIN_INITIAL_PASSWORD doit être défini dans .env (au moins 8 caractères) pour initialiser le compte ADMIN.'
+      'ADMIN_INITIAL_PASSWORD doit contenir au moins 8 caractères pour initialiser le compte ADMIN.'
     );
   }
 
