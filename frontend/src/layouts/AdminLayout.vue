@@ -43,7 +43,7 @@ async function handleLogout(): Promise<void> {
 <template>
   <div class="min-h-screen bg-slate-100 flex flex-col lg:flex-row">
     <!-- En-tête Mobile Admin -->
-    <div class="lg:hidden bg-brand-navy text-white px-4 h-14 flex items-center justify-between">
+    <div class="lg:hidden sticky top-0 z-30 bg-brand-navy text-white px-4 h-14 flex items-center justify-between">
       <div class="flex items-center gap-2 font-bold">
         <ShieldCheck class="w-5 h-5 text-brand-sky-light" />
         <span>FindJob · Administration</span>
@@ -54,9 +54,9 @@ async function handleLogout(): Promise<void> {
       </button>
     </div>
 
-    <!-- Sidebar Indépendante Administrateur (Bleu nuit) -->
+    <!-- Sidebar Indépendante Administrateur (Bleu nuit, fixe au scroll) -->
     <aside
-      class="w-full lg:w-68 bg-brand-navy text-slate-200 flex-col justify-between shrink-0"
+      class="w-full lg:w-68 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-brand-navy text-slate-200 flex-col justify-between shrink-0"
       :class="sidebarOpen ? 'flex' : 'hidden lg:flex'"
     >
       <div>

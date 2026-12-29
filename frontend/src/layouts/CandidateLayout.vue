@@ -39,7 +39,7 @@ async function handleLogout(): Promise<void> {
 <template>
   <div class="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
     <!-- En-tête Mobile -->
-    <div class="lg:hidden bg-brand-navy text-white px-4 h-14 flex items-center justify-between">
+    <div class="lg:hidden sticky top-0 z-30 bg-brand-navy text-white px-4 h-14 flex items-center justify-between">
       <RouterLink to="/" class="flex items-center gap-2 font-bold">
         <Briefcase class="w-5 h-5 text-brand-sky-light" />
         <span>FindJob · Candidat</span>
@@ -50,9 +50,9 @@ async function handleLogout(): Promise<void> {
       </button>
     </div>
 
-    <!-- Sidebar Candidat -->
+    <!-- Sidebar Candidat (fixe au scroll sur grand écran) -->
     <aside
-      class="w-full lg:w-64 bg-white border-r border-slate-200 flex-col justify-between shrink-0"
+      class="w-full lg:w-64 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-white border-r border-slate-200 flex-col justify-between shrink-0"
       :class="sidebarOpen ? 'flex' : 'hidden lg:flex'"
     >
       <div>
