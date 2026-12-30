@@ -56,11 +56,15 @@ onMounted(async () => {
         Supervision Globale
       </span>
       <h1 class="text-2xl sm:text-3xl font-bold text-brand-navy mt-1">
-        Dashboard Administrateur
+        Dashboard Superviseur Administrateur
       </h1>
       <p class="text-sm text-slate-500 mt-1">
-        Vue d'ensemble des utilisateurs, entreprises, offres, candidatures et journal d'audit.
+        Supervision générale des comptes, conformité des entreprises, signalements et journal d'audit.
       </p>
+    </div>
+
+    <div class="rounded-2xl bg-sky-50 border border-sky-200 px-5 py-3.5 text-xs text-slate-700 leading-relaxed">
+      <strong class="text-brand-navy">Périmètre Superviseur :</strong> l'administrateur supervise le bon fonctionnement de la plateforme, vérifie les entreprises et traite les signalements. Les demandes de candidature et les CV restent strictement confidentiels entre chaque candidat et la société auprès de laquelle il postule, qui est seule décisionnaire pour valider ou refuser une candidature.
     </div>
 
     <!-- KPIs Globaux -->
@@ -140,7 +144,9 @@ onMounted(async () => {
           <p class="text-2xl font-extrabold text-brand-navy">
             {{ adminStore.dashboard?.kpis.totalApplications ?? 0 }}
           </p>
-          <p class="text-xs font-medium text-slate-500">Candidatures transmises</p>
+          <p class="text-xs font-medium text-slate-500">
+            Candidatures déposées (traitées par les sociétés)
+          </p>
         </div>
       </RouterLink>
 
@@ -164,7 +170,7 @@ onMounted(async () => {
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <StatusDistributionChart title="État global des offres d'emploi" :items="jobChartItems" />
       <StatusDistributionChart
-        title="Répartition globale des candidatures"
+        title="Volume global des candidatures (supervision statistique)"
         :items="appChartItems"
       />
     </div>

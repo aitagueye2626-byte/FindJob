@@ -204,6 +204,12 @@ describe('FindJob API — Authentification, Permissions & Parcours Métier', () 
       headers: { Authorization: `Bearer ${recruiterAToken}` },
     });
     expect(forbiddenCv.status).toBe(403);
+
+    // L'Admin est superviseur uniquement : il n'examine ni les CV ni les demandes des candidats -> 403
+    const adminForbiddenCv = await fetch(`${baseUrl}/api/files/cv/${candidateProfileId}`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    expect(adminForbiddenCv.status).toBe(403);
   });
 
   it('gère le cycle complet : création offre -> modération Admin -> favori -> candidature -> recrutement -> signalement & AuditLog', async () => {

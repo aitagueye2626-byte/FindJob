@@ -22,19 +22,18 @@ Plateforme web fullstack moderne, responsive et sécurisée mettant en relation 
 - **Gestion sécurisée du CV PDF** : importation, remplacement, consultation et téléchargement protégés par jeton JWT (`<= 5 Mo`, format `.pdf` strict).
 - Suivi des candidatures en temps réel sur **6 statuts** (*En attente*, *En cours d'examen*, *Présélectionné*, *Entretien*, *Accepté*, *Refusé*) et gestion des offres favorites.
 
-### Espace Recruteur (`RECRUITER`)
+### Espace Recruteur / Entreprise (`RECRUITER`)
 - Tableau de bord employeur avec indicateurs clés et graphique de répartition des candidatures.
 - Gestion du profil entreprise et suivi du statut de vérification.
 - Publication, modification, mise en pause et suppression d'offres d'emploi en `FCFA` (cloisonnement strict : chaque recruteur ne gère que les offres de son entreprise).
-- Gestion des candidatures reçues : lecture des profils complets, téléchargement sécurisé des CV PDF, évolution des statuts et **notes internes confidentielles**.
+- **Validation des candidatures reçues** : l'entreprise auprès de laquelle le candidat a postulé est **seule décisionnaire** pour lire le CV PDF, présélectionner, convoquer en entretien, valider/accepter ou refuser la candidature et ajouter des **notes internes confidentielles**.
 
-### Espace Administrateur Indépendant (`ADMIN`)
-- Dashboard global (KPIs, graphiques et flux d'activités).
-- Gestion des utilisateurs (recherche, filtrage, édition, suspension / réactivation immédiate, suppression protégée).
-- Modération des offres d'emploi (validation ou refus motivé) et vérification / suspension des entreprises.
-- Gestion des signalements (`Report`) avec historique des décisions et mesures correctives automatiques.
-- **Journal d'audit (`AuditLog`)** traçant chaque action sensible d'administration.
-- Statistiques & Rapports (évolution mensuelle des inscriptions, offres par secteur, activité des recruteurs et **export CSV**) + Paramètres dynamiques de la plateforme (secteurs, catégories, compétences, configuration générale).
+### Espace Administrateur — Superviseur Indépendant (`ADMIN`)
+- **Rôle strict de superviseur** : l'administrateur supervise le bon fonctionnement de la plateforme mais **n'intervient jamais dans l'examen des CV ni dans la validation des demandes de candidature** (qui relèvent exclusivement des entreprises recruteuses).
+- Dashboard global (KPIs agrégés, statistiques et journal d'audit).
+- Supervision des comptes utilisateurs (consultation, suspension / réactivation ou suppression en cas d'abus).
+- Vérification de conformité des entreprises, contrôle des annonces et traitement des signalements (`Report`) avec historique des décisions.
+- **Journal d'audit (`AuditLog`)** traçant chaque action sensible + Statistiques & export CSV + Paramètres de la plateforme.
 
 ---
 

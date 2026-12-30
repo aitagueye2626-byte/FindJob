@@ -262,37 +262,73 @@ onMounted(async () => {
       <!-- Colonne latérale : Actions & Entreprise -->
       <aside class="space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
-          <button
-            type="button"
-            class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand-navy py-3 text-sm font-semibold text-white hover:bg-brand-navy-light transition cursor-pointer"
-            @click="handleApplyClick"
-          >
-            <Send class="w-4 h-4" />
-            <span>Postuler à cette offre</span>
-          </button>
+          <template v-if="!authStore.isAuthenticated || authStore.isCandidate">
+            <button
+              type="button"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand-navy py-3 text-sm font-semibold text-white hover:bg-brand-navy-light transition cursor-pointer"
+              @click="handleApplyClick"
+            >
+              <Send class="w-4 h-4" />
+              <span>Postuler à cette offre</span>
+            </button>
 
-          <button
-            type="button"
-            class="w-full inline-flex items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-semibold transition cursor-pointer"
-            :class="
-              favoriteStore.isFavorite(jobStore.currentJob.id)
-                ? 'border-red-200 bg-red-50 text-red-600'
-                : 'border-slate-200 text-slate-700 hover:bg-slate-50'
-            "
-            @click="handleToggleFavorite"
-          >
-            <Heart
-              class="w-4 h-4"
-              :fill="favoriteStore.isFavorite(jobStore.currentJob.id) ? 'currentColor' : 'none'"
-            />
-            <span>
-              {{
+            <button
+              type="button"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-semibold transition cursor-pointer"
+              :class="
                 favoriteStore.isFavorite(jobStore.currentJob.id)
-                  ? 'Retirer des favoris'
-                  : 'Ajouter aux favoris'
-              }}
-            </span>
-          </button>
+                  ? 'border-red-200 bg-red-50 text-red-600'
+                  : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+              "
+              @click="handleToggleFavorite"
+            >
+              <Heart
+                class="w-4 h-4"
+                :fill="favoriteStore.isFavorite(jobStore.currentJob.id) ? 'currentColor' : 'none'"
+              />
+              <span>
+                {{
+                  favoriteStore.isFavorite(jobStore.currentJob.id)
+                    ? 'Retirer des favoris'
+                    : 'Ajouter aux favoris'
+                }}
+              </span>
+            </button>
+          </template>
+
+          <div
+            v-else-if="authStore.isAdmin"
+            class="rounded-xl bg-sky-50 border border-sky-200 p-3.5 text-xs text-slate-700 leading-relaxed space-y-2"
+          >
+            <p class="font-bold text-brand-navy">Mode Superviseur Administrateur</p>
+            <p>
+              Les candidatures déposées sur cette offre sont reçues, examinées et validées
+              exclusivement par l'entreprise <strong>{{ jobStore.currentJob.company.name }}</strong>.
+            </p>
+            <RouterLink
+              to="/admin/dashboard"
+              class="inline-block font-semibold text-brand-sky hover:underline"
+            >
+              Retour à la supervision →
+            </RouterLink>
+          </div>
+
+          <div
+            v-else-if="authStore.isRecruiter"
+            class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-700 leading-relaxed space-y-2"
+          >
+            <p class="font-bold text-brand-navy">Compte Entreprise / Recruteur</p>
+            <p>
+              Consultez et validez les candidatures reçues sur vos offres directement depuis votre
+              espace recruteur.
+            </p>
+            <RouterLink
+              to="/recruteur/candidatures"
+              class="inline-block font-semibold text-brand-sky hover:underline"
+            >
+              Gérer mes candidatures reçues →
+            </RouterLink>
+          </div>
 
           <p class="text-xs text-center text-slate-400 pt-1">
             Publiée le {{ formatDateFr(jobStore.currentJob.createdAt) }}

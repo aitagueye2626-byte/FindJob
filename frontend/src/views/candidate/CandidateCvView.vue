@@ -70,8 +70,8 @@ onMounted(async () => {
       </span>
       <h1 class="text-2xl sm:text-3xl font-bold text-brand-navy mt-1">Gestion de mon CV (PDF)</h1>
       <p class="text-sm text-slate-500 mt-1">
-        Votre CV est stocké de manière sécurisée : seuls vous, les administrateurs et les
-        recruteurs auprès desquels vous postulez peuvent le consulter.
+        Votre CV est stocké de manière sécurisée : seuls vous et les entreprises auprès desquelles
+        vous déposez une candidature peuvent le consulter.
       </p>
     </div>
 

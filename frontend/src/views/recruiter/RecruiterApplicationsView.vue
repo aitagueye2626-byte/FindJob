@@ -89,8 +89,8 @@ onMounted(async () => {
       </span>
       <h1 class="text-2xl sm:text-3xl font-bold text-brand-navy mt-1">Candidatures reçues</h1>
       <p class="text-sm text-slate-500 mt-1">
-        Consultez les profils, téléchargez les CV PDF, faites évoluer les statuts et ajoutez vos
-        notes internes.
+        En tant qu'entreprise recruteuse, vous êtes seule décisionnaire pour examiner les profils,
+        consulter les CV PDF et valider ou refuser les candidatures déposées sur vos offres.
       </p>
     </div>
 
@@ -190,20 +190,22 @@ onMounted(async () => {
                   <button
                     v-if="item.status !== 'ACCEPTED'"
                     type="button"
-                    class="p-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-status-accepted hover:bg-emerald-100 cursor-pointer"
-                    title="Accepter la candidature"
+                    class="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-status-accepted hover:bg-emerald-100 cursor-pointer"
+                    title="Valider la candidature"
                     @click="handleQuickStatus(item, 'ACCEPTED')"
                   >
-                    <Check class="w-4 h-4" />
+                    <Check class="w-3.5 h-3.5" />
+                    <span>Valider</span>
                   </button>
                   <button
                     v-if="item.status !== 'REJECTED'"
                     type="button"
-                    class="p-1.5 rounded-lg border border-red-200 bg-red-50 text-status-rejected hover:bg-red-100 cursor-pointer"
+                    class="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-status-rejected hover:bg-red-100 cursor-pointer"
                     title="Refuser la candidature"
                     @click="handleQuickStatus(item, 'REJECTED')"
                   >
-                    <X class="w-4 h-4" />
+                    <X class="w-3.5 h-3.5" />
+                    <span>Refuser</span>
                   </button>
                 </div>
               </td>

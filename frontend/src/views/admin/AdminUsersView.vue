@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
-import { Search, Ban, CheckCircle2, Trash2, Pencil, X } from 'lucide-vue-next';
+import { Search, Ban, CheckCircle2, Trash2, Eye, X } from 'lucide-vue-next';
 import ConfirmModal from '@/components/admin/ConfirmModal.vue';
 import { useAdminStore } from '@/stores/adminStore';
 import { useAuthStore } from '@/stores/authStore';
@@ -18,12 +18,6 @@ const roleFilter = ref('');
 const statusFilter = ref('');
 
 const editingUser = ref<AdminUserItem | null>(null);
-const editForm = reactive({
-  firstName: '',
-  lastName: '',
-  city: '',
-  position: '',
-});
 
 const confirmState = reactive<{
   open: boolean;
@@ -55,23 +49,6 @@ async function applyFilters(): Promise<void> {
 
 function openEditModal(u: AdminUserItem): void {
   editingUser.value = u;
-  editForm.firstName =
-    u.candidateProfile?.firstName || u.recruiterProfile?.firstName || '';
-  editForm.lastName =
-    u.candidateProfile?.lastName || u.recruiterProfile?.lastName || '';
-  editForm.city = u.candidateProfile?.city || '';
-  editForm.position = u.recruiterProfile?.position || '';
-}
-
-async function handleSaveEdit(): Promise<void> {
-  if (!editingUser.value) return;
-  try {
-    await adminStore.updateUser(editingUser.value.id, editForm);
-    notificationStore.success('Informations utilisateur mises à jour.');
-    editingUser.value = null;
-  } catch (error) {
-    notificationStore.error(extractApiError(error));
-  }
 }
 
 function askConfirm(mode: 'suspend' | 'delete', user: AdminUserItem): void {
@@ -112,9 +89,9 @@ onMounted(async () => {
       <span class="text-xs font-bold uppercase tracking-wider text-brand-sky">
         Comptes &amp; Accès
       </span>
-      <h1 class="text-2xl sm:text-3xl font-bold text-brand-navy mt-1">Gestion des utilisateurs</h1>
+      <h1 class="text-2xl sm:text-3xl font-bold text-brand-navy mt-1">Supervision des comptes utilisateurs</h1>
       <p class="text-sm text-slate-500 mt-1">
-        Recherchez, consultez, modifiez, suspendez ou supprimez les comptes utilisateurs.
+        Consultez la liste des comptes inscrits et suspendez ou réactivez un compte en cas de non-respect des règles.
       </p>
     </div>
 
@@ -218,10 +195,10 @@ onMounted(async () => {
                     v-if="u.role !== 'ADMIN'"
                     type="button"
                     class="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
-                    title="Consulter / Modifier"
+                    title="Consulter la fiche (lecture seule)"
                     @click="openEditModal(u)"
                   >
-                    <Pencil class="w-4 h-4" />
+                    <Eye class="w-4 h-4" />
                   </button>
 
                   <button
@@ -256,80 +233,50 @@ onMounted(async () => {
       </div>
     </div>
 
-    <!-- Modale d'édition profil utilisateur -->
+    <!-- Modale de consultation fiche compte (lecture seule — superviseur) -->
     <div
       v-if="editingUser"
       class="fixed inset-0 z-40 bg-slate-900/50 flex items-center justify-center p-4"
       @click.self="editingUser = null"
     >
-      <form
-        class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4"
-        @submit.prevent="handleSaveEdit"
-      >
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-base font-bold text-brand-navy">
-            Modifier — {{ editingUser.email }}
+            Fiche compte (Supervision) — {{ editingUser.email }}
           </h3>
-          <button type="button" class="text-slate-400" @click="editingUser = null">
+          <button type="button" class="text-slate-400 cursor-pointer" @click="editingUser = null">
             <X class="w-5 h-5" />
           </button>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Prénom</label>
-            <input
-              v-model="editForm.firstName"
-              type="text"
-              required
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Nom</label>
-            <input
-              v-model="editForm.lastName"
-              type="text"
-              required
-              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-            />
-          </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs text-slate-700">
+          <p><strong class="text-brand-navy">Nom complet :</strong> {{ displayUserName(editingUser) }}</p>
+          <p><strong class="text-brand-navy">Rôle :</strong> {{ editingUser.role }}</p>
+          <p><strong class="text-brand-navy">Statut du compte :</strong> {{ editingUser.status === 'ACTIVE' ? 'Actif' : 'Suspendu' }}</p>
+          <p v-if="editingUser.candidateProfile?.city">
+            <strong class="text-brand-navy">Ville :</strong> {{ editingUser.candidateProfile.city }}
+          </p>
+          <p v-if="editingUser.recruiterProfile">
+            <strong class="text-brand-navy">Entreprise :</strong> {{ editingUser.recruiterProfile.company.name }}
+            <span v-if="editingUser.recruiterProfile.position">({{ editingUser.recruiterProfile.position }})</span>
+          </p>
+          <p><strong class="text-brand-navy">Inscrit le :</strong> {{ formatDateFr(editingUser.createdAt) }}</p>
         </div>
 
-        <div v-if="editingUser.candidateProfile">
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Ville</label>
-          <input
-            v-model="editForm.city"
-            type="text"
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
+        <p class="text-[11px] text-slate-500">
+          En tant que superviseur, l'administrateur consulte l'état du compte mais n'intervient ni sur le dossier candidat ni sur le traitement de ses candidatures.
+        </p>
 
-        <div v-if="editingUser.recruiterProfile">
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Fonction</label>
-          <input
-            v-model="editForm.position"
-            type="text"
-            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
-          />
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex justify-end pt-1">
           <button
             type="button"
-            class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 cursor-pointer"
+            class="rounded-xl bg-brand-navy px-4 py-2 text-xs font-semibold text-white cursor-pointer"
             @click="editingUser = null"
           >
-            Annuler
-          </button>
-          <button
-            type="submit"
-            class="rounded-xl bg-brand-navy px-4 py-2 text-xs font-semibold text-white cursor-pointer"
-          >
-            Enregistrer
+            Fermer
           </button>
         </div>
-      </form>
+      </div>
     </div>
 
     <ConfirmModal

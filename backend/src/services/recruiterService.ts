@@ -458,13 +458,21 @@ export async function updateRecruiterApplication(
     },
   });
 
-  // Informer le candidat lorsque le statut de sa candidature évolue
+  // Informer le candidat lorsque l'entreprise examine ou valide/refuse sa candidature
   if (nextStatus !== application.status) {
+    const statusLabelsFr: Record<ApplicationStatus, string> = {
+      PENDING: 'En attente',
+      REVIEWING: "En cours d'examen",
+      SHORTLISTED: 'Présélectionnée',
+      INTERVIEW: 'Convoquée en entretien',
+      ACCEPTED: 'Validée / Acceptée',
+      REJECTED: 'Non retenue',
+    };
     await prisma.notification.create({
       data: {
         userId: application.candidate.userId,
-        title: 'Mise à jour de votre candidature',
-        message: `Le statut de votre candidature au poste « ${application.job.title} » est passé à : ${nextStatus}.`,
+        title: `Décision de ${recruiter.company.name}`,
+        message: `L'entreprise ${recruiter.company.name} a mis à jour votre candidature au poste « ${application.job.title} » : ${statusLabelsFr[nextStatus]}.`,
         type: 'APPLICATION_STATUS',
         link: '/candidat/candidatures',
       },

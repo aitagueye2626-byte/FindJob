@@ -58,7 +58,8 @@ onMounted(async () => {
       </span>
       <h1 class="text-2xl sm:text-3xl font-bold text-brand-navy mt-1">Mes candidatures</h1>
       <p class="text-sm text-slate-500 mt-1">
-        Consultez l'avancement de chaque candidature envoyée aux recruteurs.
+        Vos candidatures sont transmises directement aux entreprises concernées : seule la société
+        auprès de laquelle vous avez postulé examine et valide votre demande.
       </p>
     </div>
 

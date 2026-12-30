@@ -295,12 +295,10 @@ export async function resolveProtectedCvFile(
     throw new AppError('Aucun CV PDF associé à ce profil.', 404);
   }
 
-  // 1. Le candidat propriétaire ou un ADMIN a accès
-  let allowed =
-    requester.role === Role.ADMIN ||
-    (requester.role === Role.CANDIDATE && candidate.userId === requester.id);
+  // 1. Le candidat propriétaire a accès à son propre CV (l'ADMIN est superviseur uniquement et n'examine pas les dossiers candidats)
+  let allowed = requester.role === Role.CANDIDATE && candidate.userId === requester.id;
 
-  // 2. Un RECRUITER a accès uniquement si ce candidat a postulé à une offre de son entreprise
+  // 2. Seule l'entreprise (RECRUITER) auprès de laquelle ce candidat a déposé une candidature a accès au CV
   if (!allowed && requester.role === Role.RECRUITER) {
     const recruiter = await prisma.recruiterProfile.findUnique({
       where: { userId: requester.id },

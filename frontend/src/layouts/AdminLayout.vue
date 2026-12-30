@@ -66,13 +66,13 @@ async function handleLogout(): Promise<void> {
           </div>
           <div>
             <p class="font-bold text-white text-base leading-tight">FindJob Admin</p>
-            <p class="text-[11px] text-sky-300 font-medium">Pilotage &amp; Modération</p>
+            <p class="text-[11px] text-sky-300 font-medium">Supervision Plateforme</p>
           </div>
         </div>
 
         <div class="px-5 py-3.5 border-b border-white/10">
           <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 mb-1">
-            Rôle ADMIN
+            Rôle ADMIN · Superviseur
           </span>
           <p class="text-xs text-slate-300 truncate">{{ authStore.user?.email }}</p>
         </div>
