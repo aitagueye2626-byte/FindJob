@@ -3,6 +3,7 @@
 Plateforme web fullstack moderne, responsive et sécurisée mettant en relation les **candidats** et les **entreprises / recruteurs** au Sénégal et à l'international (rémunérations en **FCFA**), dotée d'un **espace administrateur** indépendant de modération, de gestion des signalements et d'audit.
 
 - 🌐 **Frontend en ligne (Vercel) :** [https://findjob-jade-iota.vercel.app/](https://findjob-jade-iota.vercel.app/)
+- ⚙️ **API REST en ligne (Express / Supabase PostgreSQL) :** [https://findjob-api.vercel.app/api/health](https://findjob-api.vercel.app/api/health)
 - 💻 **Dépôt GitHub :** [https://github.com/aitagueye2626-byte/FindJob](https://github.com/aitagueye2626-byte/FindJob)
 
 ---
@@ -42,7 +43,7 @@ Plateforme web fullstack moderne, responsive et sécurisée mettant en relation 
 - **Frontend :** Vue.js 3 (Composition API, `<script setup lang="ts">`), TypeScript, Pinia (8 stores spécialisés), Vue Router, Tailwind CSS, Axios, Lucide Vue Next.
 - **Backend :** Node.js, Express.js, TypeScript, PostgreSQL 16, Prisma ORM, JWT, bcrypt, Multer.
 - **Qualité & Tests :** Vitest + `@vue/test-utils` + `happy-dom` (suites automatisées Backend API/RBAC et Frontend Stores/Composants).
-- **Déploiement :** Vercel (Frontend SPA) & Render (API Node.js + PostgreSQL via `render.yaml`).
+- **Déploiement :** Vercel (Frontend SPA + API Serverless Express) & Supabase (PostgreSQL 17 managé avec pooler transactionnel Supavisor et Row Level Security).
 
 ---
 
@@ -137,10 +138,11 @@ cd frontend && npm test
 
 ---
 
-## 7. Déploiement en Production (Vercel + Render)
+## 7. Déploiement en Production (Vercel + Supabase)
 
-1. **Backend & PostgreSQL sur Render :**
-   - Connectez le dépôt GitHub `aitagueye2626-byte/FindJob` sur **Render → New → Blueprint** (le fichier `render.yaml` crée automatiquement `findjob-db` et `findjob-api`).
-   - Renseignez `FRONTEND_URL=https://findjob-jade-iota.vercel.app` et `ADMIN_INITIAL_PASSWORD` dans les variables d'environnement Render.
-2. **Frontend sur Vercel :**
-   - Définissez `VITE_API_URL=https://<votre-service-render>.onrender.com/api` dans **Vercel → Project Settings → Environment Variables**, puis redéployez en production.
+1. **Base de données PostgreSQL sur Supabase :**
+   - Projet PostgreSQL managé en région Europe de l'Ouest avec Row Level Security (RLS) activé sur les 18 tables et connexion poolée via Supavisor (`?pgbouncer=true&connection_limit=1&sslmode=require`).
+2. **Backend API Express sur Vercel (`findjob-api`) :**
+   - Déployé sur `https://findjob-api.vercel.app` avec variables d'environnement `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_URL` et `NODE_ENV=production`.
+3. **Frontend Vue.js 3 sur Vercel (`findjob`) :**
+   - Déployé sur `https://findjob-jade-iota.vercel.app` avec `VITE_API_URL=https://findjob-api.vercel.app/api`.

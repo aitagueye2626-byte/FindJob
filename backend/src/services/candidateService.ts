@@ -326,7 +326,21 @@ export async function resolveProtectedCvFile(
   const absolutePath = path.join(CV_UPLOAD_DIR, safeFilename);
 
   if (!fs.existsSync(absolutePath)) {
-    throw new AppError('Le fichier CV est introuvable sur le serveur.', 404);
+    // En environnement cloud éphémère (/tmp), régénère un PDF de synthèse si un CV de démo a été purgé
+    if (safeFilename.startsWith('cv-demo-')) {
+      if (!fs.existsSync(CV_UPLOAD_DIR)) {
+        fs.mkdirSync(CV_UPLOAD_DIR, { recursive: true });
+      }
+      const cleanName = `${candidate.firstName} ${candidate.lastName}`
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[()\\]/g, '');
+      const stream = `BT\n/F1 18 Tf\n50 760 Td\n(CV - ${cleanName}) Tj\n/F1 12 Tf\n0 -28 Td\n(FindJob - Profil Candidat - ${candidate.city || 'Senegal'}) Tj\nET`;
+      const pdf = `%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n4 0 obj\n<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}\nendstream\nendobj\n5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\nxref\n0 6\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000241 00000 n \n0000000${293 + Buffer.byteLength(stream)} 00000 n \ntrailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${363 + Buffer.byteLength(stream)}\n%%EOF`;
+      fs.writeFileSync(absolutePath, pdf, 'utf8');
+    } else {
+      throw new AppError('Le fichier CV est introuvable sur le serveur.', 404);
+    }
   }
 
   return {

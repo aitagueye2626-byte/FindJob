@@ -7,7 +7,9 @@ import { AppError } from '../utils/AppError';
 /**
  * Dossier privé de stockage des CV PDF (non exposé publiquement par Express).
  */
-export const CV_UPLOAD_DIR = path.resolve(__dirname, '../../uploads/cvs');
+export const CV_UPLOAD_DIR = process.env.VERCEL
+  ? '/tmp/findjob-cvs'
+  : path.resolve(__dirname, '../../uploads/cvs');
 
 if (!fs.existsSync(CV_UPLOAD_DIR)) {
   fs.mkdirSync(CV_UPLOAD_DIR, { recursive: true });

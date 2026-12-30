@@ -4,8 +4,9 @@
   "description": "API REST FindJob — Node.js, Express, TypeScript, PostgreSQL & Prisma",
   "main": "dist/server.js",
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "tsx watch src/server.ts",
-    "build": "prisma generate && tsc",
+    "build:tsc": "prisma generate && tsc",
     "start": "node dist/server.js",
     "start:prod": "prisma migrate deploy && tsx prisma/seed.ts && tsx prisma/seed-demo.ts && node dist/server.js",
     "test": "vitest run",
