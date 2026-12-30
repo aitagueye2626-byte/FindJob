@@ -52,13 +52,13 @@ async function handleLogout(): Promise<void> {
 
     <!-- Sidebar Candidat (fixe au scroll sur grand écran) -->
     <aside
-      class="w-full lg:w-64 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-white border-r-2 border-brand-navy/10 flex-col justify-between shrink-0"
+      class="w-full lg:w-64 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-white border-r border-slate-200 flex-col justify-between shrink-0"
       :class="sidebarOpen ? 'flex' : 'hidden lg:flex'"
     >
       <div>
-        <div class="hidden lg:flex items-center gap-2.5 px-6 h-16 border-b border-slate-200">
-          <div class="w-8 h-8 rounded-md bg-brand-navy shadow-[2px_2px_0px_#0284c7] flex items-center justify-center">
-            <Briefcase class="w-4 h-4 text-white" />
+        <div class="hidden lg:flex items-center gap-2.5 px-6 h-16 border-b border-slate-100">
+          <div class="w-8 h-8 rounded-full bg-brand-navy flex items-center justify-center">
+            <Briefcase class="w-4 h-4 text-brand-sky-light" />
           </div>
           <div>
             <RouterLink to="/" class="font-display font-bold text-brand-navy text-lg leading-none">

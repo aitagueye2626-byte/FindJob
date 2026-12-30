@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 /*
- * Identité visuelle FindJob (Cahier des charges - Section 4)
- * Style : Job Board éditorial structuré (Space Grotesk + DM Sans + JetBrains Mono)
+ * Identité visuelle FindJob
+ * Style : Moderne, doux, aéré (boutons et barre de recherche en pilule, ombres soyeuses)
  * - Bleu nuit : couleur principale (brand-navy)
  * - Bleu clair : couleur secondaire (brand-sky)
  * - Blanc : arrière-plan des cartes
- * - Gris clair : arrière-plan général (#f3f5f8)
+ * - Gris perle clair : arrière-plan général (#f6f8fb)
  * - Statuts : Vert (accepté), Orange (en attente), Rouge (refusé)
  */
 @theme {
-  --color-brand-navy: #0b192c;
-  --color-brand-navy-light: #162d4c;
+  --color-brand-navy: #0f213e;
+  --color-brand-navy-light: #1a355e;
   --color-brand-sky: #0284c7;
   --color-brand-sky-light: #38bdf8;
-  --color-status-accepted: #15803d;
+  --color-status-accepted: #16a34a;
   --color-status-pending: #ea580c;
   --color-status-rejected: #dc2626;
 
@@ -26,7 +26,7 @@
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #f3f5f8;
+    background-color: #f6f8fb;
     color: #0f172a;
   }
 
@@ -35,15 +35,6 @@
   h3,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
   }
-}
-
-/* Trame architecturale discrète propre à FindJob */
-.fj-grid-bg {
-  background-color: #f3f5f8;
-  background-image:
-    linear-gradient(to right, rgba(11, 25, 44, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(11, 25, 44, 0.045) 1px, transparent 1px);
-  background-size: 36px 36px;
 }
