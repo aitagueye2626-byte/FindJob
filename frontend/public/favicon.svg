@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="FindJob">
+  <defs>
+    <linearGradient id="fjBg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="50%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#fjBg)"/>
+  <rect x="3.5" y="3.5" width="57" height="57" rx="14.5" stroke="rgba(255,255,255,0.24)" stroke-width="1.4"/>
+  <!-- Mallette Briefcase officielle FindJob -->
+  <path d="M24 21V18.5C24 16.57 25.57 15 27.5 15H36.5C38.43 15 40 16.57 40 18.5V21" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+  <rect x="13" y="21" width="38" height="26" rx="5" stroke="#ffffff" stroke-width="3.6" fill="rgba(255,255,255,0.10)"/>
+  <path d="M13 31.5C24.5 35.5 39.5 35.5 51 31.5" stroke="#bae6fd" stroke-width="2.8" stroke-linecap="round"/>
+  <rect x="29" y="29.5" width="6" height="6" rx="1.5" fill="#ffffff"/>
+</svg>
