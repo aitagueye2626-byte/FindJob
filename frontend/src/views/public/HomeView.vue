@@ -67,57 +67,98 @@ onMounted(async () => {
 <template>
   <div>
     <!-- 1. HERO & BARRE DE RECHERCHE D'EMPLOI -->
-    <section class="bg-gradient-to-br from-brand-navy via-slate-900 to-brand-navy-light text-white">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-22">
-        <div class="max-w-3xl">
-          <span
-            class="inline-block text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 mb-5"
-          >
-            Recrutement au Sénégal &amp; à l'international
-          </span>
-          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-4">
-            Accélérez votre carrière ou recrutez vos prochains talents avec
-            <span class="text-brand-sky-light">FindJob</span>
-          </h1>
-          <p class="text-base sm:text-lg text-slate-300 leading-relaxed mb-8">
-            Découvrez des opportunités vérifiées avec rémunération transparente en
-            <strong>FCFA</strong>, postulez en quelques clics et suivez chacune de vos candidatures.
-          </p>
+    <section class="relative overflow-hidden bg-brand-navy text-white">
+      <!-- Image thématique en arrière-plan de la bannière bleue avec voile bleu nuit lisible -->
+      <img
+        src="/images/hero-recruitment.jpg"
+        alt=""
+        aria-hidden="true"
+        class="absolute inset-0 w-full h-full object-cover object-center opacity-28 pointer-events-none select-none"
+      />
+      <div
+        class="absolute inset-0 bg-gradient-to-r from-brand-navy/95 via-brand-navy/85 to-slate-900/70 pointer-events-none"
+      />
 
-          <!-- Barre de recherche -->
-          <form
-            class="bg-white rounded-2xl p-2.5 shadow-xl flex flex-col sm:flex-row gap-2"
-            @submit.prevent="handleHeroSearch"
-          >
-            <div class="flex-1 flex items-center gap-2.5 px-3 py-2">
-              <Search class="w-5 h-5 text-brand-sky shrink-0" />
-              <input
-                v-model="searchKeyword"
-                type="text"
-                placeholder="Intitulé du poste, compétence ou entreprise..."
-                class="w-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
-              />
-            </div>
-
-            <div
-              class="sm:w-52 flex items-center gap-2.5 px-3 py-2 border-t sm:border-t-0 sm:border-l border-slate-200"
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-20 md:pt-18 md:pb-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <!-- Colonne gauche : accroche + recherche -->
+          <div class="lg:col-span-7">
+            <span
+              class="inline-block text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 mb-5"
             >
-              <MapPin class="w-5 h-5 text-brand-sky shrink-0" />
-              <input
-                v-model="searchCity"
-                type="text"
-                placeholder="Ville (ex: Dakar)"
-                class="w-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
-              />
-            </div>
+              Recrutement au Sénégal &amp; à l'international
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-4">
+              Accélérez votre carrière ou recrutez vos prochains talents avec
+              <span class="text-brand-sky-light">FindJob</span>
+            </h1>
+            <p class="text-base sm:text-lg text-slate-200 leading-relaxed mb-8">
+              Découvrez des opportunités vérifiées avec rémunération transparente en
+              <strong>FCFA</strong>, postulez en quelques clics et échangez directement avec les
+              entreprises qui recrutent.
+            </p>
 
-            <button
-              type="submit"
-              class="rounded-xl bg-brand-sky px-6 py-3 text-sm font-semibold text-white hover:bg-sky-500 transition cursor-pointer shrink-0"
+            <!-- Barre de recherche -->
+            <form
+              class="bg-white rounded-2xl p-2.5 shadow-2xl flex flex-col sm:flex-row gap-2"
+              @submit.prevent="handleHeroSearch"
             >
-              Rechercher
-            </button>
-          </form>
+              <div class="flex-1 flex items-center gap-2.5 px-3 py-2">
+                <Search class="w-5 h-5 text-brand-sky shrink-0" />
+                <input
+                  v-model="searchKeyword"
+                  type="text"
+                  placeholder="Intitulé du poste, compétence ou entreprise..."
+                  class="w-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
+                />
+              </div>
+
+              <div
+                class="sm:w-48 flex items-center gap-2.5 px-3 py-2 border-t sm:border-t-0 sm:border-l border-slate-200"
+              >
+                <MapPin class="w-5 h-5 text-brand-sky shrink-0" />
+                <input
+                  v-model="searchCity"
+                  type="text"
+                  placeholder="Ville (ex: Dakar)"
+                  class="w-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                class="rounded-xl bg-brand-sky px-6 py-3 text-sm font-semibold text-white hover:bg-sky-500 transition cursor-pointer shrink-0"
+              >
+                Rechercher
+              </button>
+            </form>
+          </div>
+
+          <!-- Colonne droite : visuel éditorial reflétant la rencontre Candidat & Entreprise -->
+          <div class="lg:col-span-5">
+            <div class="relative rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-slate-900/40">
+              <img
+                src="/images/hero-recruitment.jpg"
+                alt="Entretien de recrutement entre une candidate et un recruteur sur FindJob"
+                class="w-full h-64 sm:h-76 object-cover object-center"
+              />
+              <div
+                class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-navy/95 via-brand-navy/65 to-transparent p-4 flex items-center gap-3"
+              >
+                <div class="w-9 h-9 rounded-xl bg-brand-sky/90 text-white flex items-center justify-center shrink-0">
+                  <BadgeCheck class="w-5 h-5" />
+                </div>
+                <div>
+                  <p class="text-xs font-bold text-white">
+                    Mise en relation directe Candidats &amp; Entreprises
+                  </p>
+                  <p class="text-[11px] text-sky-200">
+                    Offres en FCFA · CV PDF sécurisé · Validation par l'employeur
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
