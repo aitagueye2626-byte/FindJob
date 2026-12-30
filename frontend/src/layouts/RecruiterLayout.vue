@@ -52,20 +52,20 @@ async function handleLogout(): Promise<void> {
 
     <!-- Sidebar Recruteur (fixe au scroll sur grand écran) -->
     <aside
-      class="w-full lg:w-64 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-white border-r border-slate-200 flex-col justify-between shrink-0"
+      class="w-full lg:w-64 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-white border-r-2 border-brand-navy/10 flex-col justify-between shrink-0"
       :class="sidebarOpen ? 'flex' : 'hidden lg:flex'"
     >
       <div>
-        <div class="hidden lg:flex items-center gap-2.5 px-6 h-16 border-b border-slate-100">
-          <div class="w-8 h-8 rounded-lg bg-brand-navy flex items-center justify-center">
-            <Briefcase class="w-4 h-4 text-brand-sky-light" />
+        <div class="hidden lg:flex items-center gap-2.5 px-6 h-16 border-b border-slate-200">
+          <div class="w-8 h-8 rounded-md bg-brand-navy shadow-[2px_2px_0px_#0284c7] flex items-center justify-center">
+            <Briefcase class="w-4 h-4 text-white" />
           </div>
           <div>
-            <RouterLink to="/" class="font-bold text-brand-navy text-lg leading-none">
+            <RouterLink to="/" class="font-display font-bold text-brand-navy text-lg leading-none">
               Find<span class="text-brand-sky">Job</span>
             </RouterLink>
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Espace Recruteur
+            <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              Espace Entreprise
             </p>
           </div>
         </div>
@@ -99,7 +99,7 @@ async function handleLogout(): Promise<void> {
         <div class="p-3">
           <RouterLink
             to="/recruteur/offres/nouvelle"
-            class="flex items-center justify-center gap-2 rounded-xl bg-brand-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-navy-light transition"
+            class="flex items-center justify-center gap-2 rounded-md bg-brand-navy shadow-[3px_3px_0px_#0284c7] px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-navy-light transition"
             @click="sidebarOpen = false"
           >
             <PlusCircle class="w-4 h-4" />
@@ -112,8 +112,8 @@ async function handleLogout(): Promise<void> {
             v-for="item in navItems"
             :key="item.to"
             :to="item.to"
-            class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:bg-sky-50 hover:text-brand-sky transition"
-            active-class="bg-sky-50 text-brand-sky font-semibold"
+            class="flex items-center gap-3 rounded-md border-l-3 border-transparent px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-brand-navy transition"
+            active-class="!border-brand-sky bg-sky-50/70 !text-brand-navy"
             @click="sidebarOpen = false"
           >
             <component :is="item.icon" class="w-4 h-4 shrink-0" />

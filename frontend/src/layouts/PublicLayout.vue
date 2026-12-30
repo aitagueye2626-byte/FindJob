@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { RouterLink, RouterView, useRouter } from 'vue-router';
-import { Briefcase, Menu, X, LogOut, LayoutDashboard } from 'lucide-vue-next';
+import { Briefcase, Menu, X, LogOut, LayoutDashboard, Plus } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/authStore';
 import { useNotificationStore } from '@/stores/notificationStore';
 
@@ -19,78 +19,117 @@ async function handleLogout(): Promise<void> {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
-    <!-- Barre de navigation publique -->
-    <header class="sticky top-0 z-30 bg-brand-navy text-white shadow-sm">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <!-- Logo -->
-        <RouterLink to="/" class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-lg bg-brand-sky flex items-center justify-center shadow-sm">
-            <Briefcase class="w-5 h-5 text-white" />
-          </div>
-          <span class="text-xl font-bold tracking-tight">
-            Find<span class="text-brand-sky-light">Job</span>
+  <div class="min-h-screen flex flex-col bg-[#f3f5f8] text-slate-800">
+    <!-- Bandeau éditorial supérieur Bleu Nuit -->
+    <div class="bg-brand-navy text-slate-300 text-xs border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-9 flex items-center justify-between">
+        <p class="font-mono text-[11px] tracking-wide truncate">
+          PORTAIL EMPLOI · SÉNÉGAL &amp; INTERNATIONAL · SALAIRES AFFICHÉS EN FCFA
+        </p>
+        <div class="hidden sm:flex items-center gap-4 text-[11px]">
+          <RouterLink to="/entreprises" class="hover:text-white transition">
+            Entreprises vérifiées
+          </RouterLink>
+          <span class="text-slate-600">|</span>
+          <RouterLink
+            v-if="!authStore.isAuthenticated"
+            to="/inscription/recruteur"
+            class="text-brand-sky-light font-semibold hover:underline"
+          >
+            Accès Employeur →
+          </RouterLink>
+          <span v-else class="text-sky-300 font-medium">
+            Connecté : {{ authStore.displayName }}
           </span>
-        </RouterLink>
+        </div>
+      </div>
+    </div>
 
-        <!-- Liens Desktop -->
-        <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-200">
-          <RouterLink to="/" class="hover:text-white transition" active-class="text-brand-sky-light">
-            Accueil
+    <!-- Barre de navigation claire à bordure architecturale franche -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-brand-navy/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-17 flex items-center justify-between gap-4">
+        <!-- Logo + Navigation -->
+        <div class="flex items-center gap-9">
+          <RouterLink to="/" class="flex items-center gap-2.5 group">
+            <div
+              class="w-9 h-9 rounded-md bg-brand-navy border border-brand-navy flex items-center justify-center shadow-[3px_3px_0px_#0284c7] group-hover:translate-x-[1px] group-hover:translate-y-[1px] transition"
+            >
+              <Briefcase class="w-4.5 h-4.5 text-white" />
+            </div>
+            <div class="flex flex-col leading-none">
+              <span class="font-display text-xl font-bold tracking-tight text-brand-navy">
+                Find<span class="text-brand-sky">Job</span>
+              </span>
+              <span class="font-mono text-[9px] uppercase tracking-widest text-slate-400 mt-0.5">
+                Talent Board
+              </span>
+            </div>
           </RouterLink>
-          <RouterLink
-            to="/offres"
-            class="hover:text-white transition"
-            active-class="text-brand-sky-light"
-          >
-            Offres d'emploi
-          </RouterLink>
-          <RouterLink
-            to="/entreprises"
-            class="hover:text-white transition"
-            active-class="text-brand-sky-light"
-          >
-            Entreprises
-          </RouterLink>
-        </nav>
+
+          <!-- Liens Desktop avec soulignement franc -->
+          <nav class="hidden md:flex items-center gap-1 text-sm font-semibold text-slate-600">
+            <RouterLink
+              to="/"
+              exact-active-class="!text-brand-navy bg-slate-100"
+              class="px-3.5 py-2 rounded-md hover:text-brand-navy hover:bg-slate-50 transition"
+            >
+              Accueil
+            </RouterLink>
+            <RouterLink
+              to="/offres"
+              active-class="!text-brand-navy bg-slate-100"
+              class="px-3.5 py-2 rounded-md hover:text-brand-navy hover:bg-slate-50 transition"
+            >
+              Offres d'emploi
+            </RouterLink>
+            <RouterLink
+              to="/entreprises"
+              active-class="!text-brand-navy bg-slate-100"
+              class="px-3.5 py-2 rounded-md hover:text-brand-navy hover:bg-slate-50 transition"
+            >
+              Entreprises
+            </RouterLink>
+          </nav>
+        </div>
 
         <!-- Actions Auth Desktop -->
-        <div class="hidden md:flex items-center gap-3">
+        <div class="hidden md:flex items-center gap-2.5">
           <template v-if="authStore.isAuthenticated">
             <RouterLink
               :to="authStore.dashboardRoute"
-              class="inline-flex items-center gap-2 rounded-lg bg-brand-sky px-4 py-2 text-sm font-semibold text-white hover:bg-sky-500 transition"
+              class="inline-flex items-center gap-2 rounded-md bg-brand-navy px-4 py-2 text-sm font-semibold text-white shadow-[3px_3px_0px_#0284c7] hover:bg-brand-navy-light transition"
             >
               <LayoutDashboard class="w-4 h-4" />
-              <span>Mon espace</span>
+              <span>Tableau de bord</span>
             </RouterLink>
             <button
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-lg border border-white/20 px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10 transition cursor-pointer"
+              class="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:border-brand-navy transition cursor-pointer"
               @click="handleLogout"
             >
               <LogOut class="w-4 h-4" />
-              <span>Déconnexion</span>
+              <span>Quitter</span>
             </button>
           </template>
           <template v-else>
             <RouterLink
               to="/connexion"
-              class="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-100 hover:bg-white/10 transition"
+              class="rounded-md px-3.5 py-2 text-sm font-semibold text-brand-navy hover:bg-slate-100 transition"
             >
-              Connexion
+              Se connecter
             </RouterLink>
             <RouterLink
               to="/inscription/candidat"
-              class="rounded-lg bg-brand-sky px-4 py-2 text-sm font-semibold text-white hover:bg-sky-500 transition"
+              class="rounded-md border border-brand-navy bg-white px-3.5 py-2 text-sm font-semibold text-brand-navy hover:bg-slate-50 transition"
             >
-              Candidat
+              Espace Candidat
             </RouterLink>
             <RouterLink
               to="/inscription/recruteur"
-              class="rounded-lg border border-sky-400/50 bg-white/5 px-4 py-2 text-sm font-semibold text-sky-200 hover:bg-white/10 transition"
+              class="inline-flex items-center gap-1.5 rounded-md bg-brand-navy px-4 py-2 text-sm font-semibold text-white shadow-[3px_3px_0px_#0284c7] hover:bg-brand-navy-light transition"
             >
-              Recruteur
+              <Plus class="w-4 h-4 text-brand-sky-light" />
+              <span>Publier une offre</span>
             </RouterLink>
           </template>
         </div>
@@ -98,54 +137,54 @@ async function handleLogout(): Promise<void> {
         <!-- Bouton Burger Mobile -->
         <button
           type="button"
-          class="md:hidden p-2 rounded-lg text-slate-200 hover:bg-white/10"
+          class="md:hidden p-2 rounded-md border border-slate-200 text-brand-navy hover:bg-slate-100"
           aria-label="Menu principal"
           @click="mobileMenuOpen = !mobileMenuOpen"
         >
-          <X v-if="mobileMenuOpen" class="w-6 h-6" />
-          <Menu v-else class="w-6 h-6" />
+          <X v-if="mobileMenuOpen" class="w-5 h-5" />
+          <Menu v-else class="w-5 h-5" />
         </button>
       </div>
 
       <!-- Menu Mobile -->
       <div
         v-if="mobileMenuOpen"
-        class="md:hidden border-t border-white/10 bg-brand-navy px-4 py-4 space-y-2"
+        class="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2 shadow-lg"
       >
         <RouterLink
           to="/"
-          class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
+          class="block rounded-md px-3 py-2 text-sm font-semibold text-brand-navy hover:bg-slate-100"
           @click="mobileMenuOpen = false"
         >
           Accueil
         </RouterLink>
         <RouterLink
           to="/offres"
-          class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
+          class="block rounded-md px-3 py-2 text-sm font-semibold text-brand-navy hover:bg-slate-100"
           @click="mobileMenuOpen = false"
         >
           Offres d'emploi
         </RouterLink>
         <RouterLink
           to="/entreprises"
-          class="block rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/10"
+          class="block rounded-md px-3 py-2 text-sm font-semibold text-brand-navy hover:bg-slate-100"
           @click="mobileMenuOpen = false"
         >
           Entreprises
         </RouterLink>
 
-        <div class="pt-3 border-t border-white/10 flex flex-col gap-2">
+        <div class="pt-3 border-t border-slate-200 flex flex-col gap-2">
           <template v-if="authStore.isAuthenticated">
             <RouterLink
               :to="authStore.dashboardRoute"
-              class="rounded-lg bg-brand-sky px-4 py-2.5 text-center text-sm font-semibold text-white"
+              class="rounded-md bg-brand-navy px-4 py-2.5 text-center text-sm font-semibold text-white"
               @click="mobileMenuOpen = false"
             >
               Mon espace ({{ authStore.displayName }})
             </RouterLink>
             <button
               type="button"
-              class="rounded-lg border border-white/20 px-4 py-2 text-sm font-medium text-slate-200"
+              class="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
               @click="handleLogout"
             >
               Déconnexion
@@ -154,24 +193,24 @@ async function handleLogout(): Promise<void> {
           <template v-else>
             <RouterLink
               to="/connexion"
-              class="rounded-lg border border-white/20 px-4 py-2 text-center text-sm font-medium text-white"
+              class="rounded-md border border-slate-300 px-4 py-2 text-center text-sm font-semibold text-brand-navy"
               @click="mobileMenuOpen = false"
             >
-              Connexion
+              Se connecter
             </RouterLink>
             <RouterLink
               to="/inscription/candidat"
-              class="rounded-lg bg-brand-sky px-4 py-2 text-center text-sm font-semibold text-white"
+              class="rounded-md bg-brand-sky px-4 py-2 text-center text-sm font-semibold text-white"
               @click="mobileMenuOpen = false"
             >
               Inscription Candidat
             </RouterLink>
             <RouterLink
               to="/inscription/recruteur"
-              class="rounded-lg bg-white/10 px-4 py-2 text-center text-sm font-semibold text-sky-200"
+              class="rounded-md bg-brand-navy px-4 py-2 text-center text-sm font-semibold text-white"
               @click="mobileMenuOpen = false"
             >
-              Inscription Recruteur
+              Publier une offre (Recruteur)
             </RouterLink>
           </template>
         </div>
@@ -183,37 +222,46 @@ async function handleLogout(): Promise<void> {
       <RouterView />
     </main>
 
-    <!-- Pied de page -->
-    <footer class="bg-brand-navy text-slate-300 border-t border-slate-800 mt-12">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
-        <div>
-          <div class="flex items-center gap-2 text-white font-bold text-lg mb-2">
-            <Briefcase class="w-5 h-5 text-brand-sky-light" />
+    <!-- Pied de page architectural -->
+    <footer class="bg-brand-navy text-slate-300 border-t-4 border-brand-sky mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-2.5 text-white font-display font-bold text-xl mb-3">
+            <div class="w-8 h-8 rounded-md bg-brand-sky flex items-center justify-center">
+              <Briefcase class="w-4 h-4 text-white" />
+            </div>
             <span>FindJob</span>
           </div>
-          <p class="text-slate-400 leading-relaxed">
-            La plateforme de recrutement pensée pour connecter les talents et les entreprises au
-            Sénégal et à l'international.
+          <p class="text-slate-400 leading-relaxed max-w-md">
+            Plateforme de recrutement mettant directement en relation les candidats et les sociétés
+            au Sénégal et à l'international, avec salaires affichés en FCFA.
           </p>
         </div>
         <div>
-          <h3 class="text-white font-semibold mb-3">Navigation</h3>
-          <ul class="space-y-2 text-slate-400">
-            <li><RouterLink to="/offres" class="hover:text-white">Explorer les offres</RouterLink></li>
-            <li><RouterLink to="/entreprises" class="hover:text-white">Annuaire des entreprises</RouterLink></li>
-            <li><RouterLink to="/connexion" class="hover:text-white">Se connecter</RouterLink></li>
+          <h3 class="font-mono text-xs uppercase tracking-wider text-sky-300 font-semibold mb-3">
+            Explorer
+          </h3>
+          <ul class="space-y-2 text-slate-300">
+            <li><RouterLink to="/offres" class="hover:text-white">Offres d'emploi</RouterLink></li>
+            <li><RouterLink to="/entreprises" class="hover:text-white">Annuaire des sociétés</RouterLink></li>
+            <li><RouterLink to="/connexion" class="hover:text-white">Connexion</RouterLink></li>
           </ul>
         </div>
         <div>
-          <h3 class="text-white font-semibold mb-3">Espaces dédiés</h3>
-          <ul class="space-y-2 text-slate-400">
+          <h3 class="font-mono text-xs uppercase tracking-wider text-sky-300 font-semibold mb-3">
+            Recrutement
+          </h3>
+          <ul class="space-y-2 text-slate-300">
             <li><RouterLink to="/inscription/candidat" class="hover:text-white">Créer un profil candidat</RouterLink></li>
-            <li><RouterLink to="/inscription/recruteur" class="hover:text-white">Publier des offres (Recruteur)</RouterLink></li>
+            <li><RouterLink to="/inscription/recruteur" class="hover:text-white">Espace Entreprise</RouterLink></li>
           </ul>
         </div>
       </div>
-      <div class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
-        &copy; {{ new Date().getFullYear() }} FindJob — Tous droits réservés.
+      <div class="border-t border-white/10 py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+          <span>&copy; {{ new Date().getFullYear() }} FindJob · Dakar, Sénégal</span>
+          <span class="font-mono text-[11px]">Vue.js 3 · TypeScript · Express · Supabase</span>
+        </div>
       </div>
     </footer>
   </div>
