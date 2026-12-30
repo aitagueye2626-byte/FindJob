@@ -1,4 +1,4 @@
-import { ref, reactive } from 'vue';
+import { ref, reactive, computed } from 'vue';
 import { defineStore } from 'pinia';
 import {
   fetchCompanies,
@@ -26,7 +26,8 @@ export const useJobStore = defineStore('jobs', () => {
     applicationsCount: 0,
   });
 
-  const loading = ref(false);
+  const pendingCount = ref(0);
+  const loading = computed(() => pendingCount.value > 0);
 
   const filters = reactive<JobFilters>({
     q: '',
@@ -49,28 +50,33 @@ export const useJobStore = defineStore('jobs', () => {
   }
 
   async function loadPublicOverview(): Promise<void> {
-    const data = await fetchPublicStats();
-    stats.value = data.stats;
-    categories.value = data.categories;
+    pendingCount.value += 1;
+    try {
+      const data = await fetchPublicStats();
+      stats.value = data.stats;
+      categories.value = data.categories;
+    } finally {
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
+    }
   }
 
   async function loadJobs(customFilters?: Partial<JobFilters>): Promise<void> {
-    loading.value = true;
+    pendingCount.value += 1;
     try {
       jobs.value = await fetchJobs(customFilters ?? filters);
     } finally {
-      loading.value = false;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
     }
   }
 
   async function loadJobDetail(id: string): Promise<Job> {
-    loading.value = true;
+    pendingCount.value += 1;
     try {
       const job = await fetchJobById(id);
       currentJob.value = job;
       return job;
     } finally {
-      loading.value = false;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
     }
   }
 
@@ -79,22 +85,22 @@ export const useJobStore = defineStore('jobs', () => {
     sectorId?: string;
     city?: string;
   }): Promise<void> {
-    loading.value = true;
+    pendingCount.value += 1;
     try {
       companies.value = await fetchCompanies(params);
     } finally {
-      loading.value = false;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
     }
   }
 
   async function loadCompanyDetail(id: string): Promise<PublicCompany> {
-    loading.value = true;
+    pendingCount.value += 1;
     try {
       const company = await fetchCompanyById(id);
       currentCompany.value = company;
       return company;
     } finally {
-      loading.value = false;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
     }
   }
 

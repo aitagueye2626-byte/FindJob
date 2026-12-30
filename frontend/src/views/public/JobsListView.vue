@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { Search, MapPin, RotateCcw, SlidersHorizontal } from 'lucide-vue-next';
+import { Search, MapPin, RotateCcw, SlidersHorizontal, Loader2 } from 'lucide-vue-next';
 import JobCard from '@/components/jobs/JobCard.vue';
 import { useJobStore } from '@/stores/jobStore';
 import { useAuthStore } from '@/stores/authStore';
@@ -13,6 +13,7 @@ const authStore = useAuthStore();
 const favoriteStore = useFavoriteStore();
 const route = useRoute();
 const router = useRouter();
+const initialLoading = ref(true);
 
 function syncFiltersFromRoute(): void {
   jobStore.filters.q = typeof route.query.q === 'string' ? route.query.q : '';
@@ -60,12 +61,17 @@ watch(
 );
 
 onMounted(async () => {
+  initialLoading.value = true;
   syncFiltersFromRoute();
-  await Promise.all([
-    jobStore.loadPublicOverview(),
-    jobStore.loadJobs(),
-    authStore.isCandidate ? favoriteStore.loadFavorites() : Promise.resolve(),
-  ]);
+  try {
+    await Promise.all([
+      jobStore.loadPublicOverview(),
+      jobStore.loadJobs(),
+      authStore.isCandidate ? favoriteStore.loadFavorites() : Promise.resolve(),
+    ]);
+  } finally {
+    initialLoading.value = false;
+  }
 });
 </script>
 
@@ -212,8 +218,12 @@ onMounted(async () => {
       </div>
 
       <!-- Résultats en grille 2 colonnes équilibrée -->
-      <div v-if="jobStore.loading" class="text-center py-14 text-sm text-slate-500">
-        Chargement des offres d'emploi...
+      <div
+        v-if="initialLoading || jobStore.loading"
+        class="bg-white rounded-2xl border border-slate-200/80 py-14 flex flex-col items-center justify-center gap-3 text-sm font-semibold text-brand-sky"
+      >
+        <Loader2 class="w-6 h-6 animate-spin" />
+        <span>Chargement des offres d'emploi en cours...</span>
       </div>
 
       <div v-else-if="jobStore.jobs.length > 0" class="grid grid-cols-1 lg:grid-cols-2 gap-5">

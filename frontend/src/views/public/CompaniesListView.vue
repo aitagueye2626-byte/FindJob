@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
-import { Search, MapPin, Briefcase, BadgeCheck } from 'lucide-vue-next';
+import { Search, MapPin, Briefcase, BadgeCheck, Loader2 } from 'lucide-vue-next';
 import { useJobStore } from '@/stores/jobStore';
 import { fetchReferentialsRequest } from '@/services/authService';
 import { getInitials } from '@/utils/formatters';
@@ -12,6 +12,7 @@ const sectors = ref<Sector[]>([]);
 const q = ref('');
 const city = ref('');
 const sectorId = ref('');
+const initialLoading = ref(true);
 
 async function handleSearch(): Promise<void> {
   await jobStore.loadCompanies({
@@ -22,8 +23,13 @@ async function handleSearch(): Promise<void> {
 }
 
 onMounted(async () => {
-  const [refs] = await Promise.all([fetchReferentialsRequest(), jobStore.loadCompanies()]);
-  sectors.value = refs.sectors;
+  initialLoading.value = true;
+  try {
+    const [refs] = await Promise.all([fetchReferentialsRequest(), jobStore.loadCompanies()]);
+    sectors.value = refs.sectors;
+  } finally {
+    initialLoading.value = false;
+  }
 });
 </script>
 
@@ -87,8 +93,12 @@ onMounted(async () => {
     </section>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-      <div v-if="jobStore.loading" class="text-center py-12 text-sm text-slate-500">
-        Chargement des entreprises...
+      <div
+        v-if="initialLoading || jobStore.loading"
+        class="bg-white rounded-2xl border border-slate-200/80 py-12 flex flex-col items-center justify-center gap-3 text-sm font-semibold text-brand-sky"
+      >
+        <Loader2 class="w-6 h-6 animate-spin" />
+        <span>Chargement des entreprises en cours...</span>
       </div>
 
       <div

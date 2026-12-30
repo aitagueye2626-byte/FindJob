@@ -7,6 +7,7 @@ import {
   ArrowRight,
   BadgeCheck,
   Quote,
+  Loader2,
 } from 'lucide-vue-next';
 import JobCard from '@/components/jobs/JobCard.vue';
 import { useJobStore } from '@/stores/jobStore';
@@ -21,6 +22,7 @@ const router = useRouter();
 
 const searchKeyword = ref('');
 const searchCity = ref('');
+const initialLoading = ref(true);
 
 const quickTags = ['Vue.js', 'TypeScript', 'Node.js', 'Flutter', 'Dakar', 'Stage'];
 
@@ -63,12 +65,17 @@ function quickFilter(term: string): void {
 }
 
 onMounted(async () => {
-  await Promise.all([
-    jobStore.loadPublicOverview(),
-    jobStore.loadJobs({ sort: 'recent' }),
-    jobStore.loadCompanies(),
-    authStore.isCandidate ? favoriteStore.loadFavorites() : Promise.resolve(),
-  ]);
+  initialLoading.value = true;
+  try {
+    await Promise.all([
+      jobStore.loadPublicOverview(),
+      jobStore.loadJobs({ sort: 'recent' }),
+      jobStore.loadCompanies(),
+      authStore.isCandidate ? favoriteStore.loadFavorites() : Promise.resolve(),
+    ]);
+  } finally {
+    initialLoading.value = false;
+  }
 });
 </script>
 
@@ -159,25 +166,25 @@ onMounted(async () => {
       >
         <div>
           <p class="font-display text-2xl sm:text-3xl font-bold text-brand-navy">
-            {{ jobStore.stats.publishedJobs }}
+            {{ initialLoading && jobStore.stats.publishedJobs === 0 ? '...' : jobStore.stats.publishedJobs }}
           </p>
           <p class="text-xs font-medium text-slate-500 mt-0.5">Offres disponibles</p>
         </div>
         <div>
           <p class="font-display text-2xl sm:text-3xl font-bold text-brand-navy">
-            {{ jobStore.stats.activeCompanies }}
+            {{ initialLoading && jobStore.stats.activeCompanies === 0 ? '...' : jobStore.stats.activeCompanies }}
           </p>
           <p class="text-xs font-medium text-slate-500 mt-0.5">Entreprises partenaires</p>
         </div>
         <div>
           <p class="font-display text-2xl sm:text-3xl font-bold text-brand-navy">
-            {{ jobStore.stats.candidatesCount }}
+            {{ initialLoading && jobStore.stats.candidatesCount === 0 ? '...' : jobStore.stats.candidatesCount }}
           </p>
           <p class="text-xs font-medium text-slate-500 mt-0.5">Candidats inscrits</p>
         </div>
         <div>
           <p class="font-display text-2xl sm:text-3xl font-bold text-brand-sky">
-            {{ jobStore.stats.applicationsCount }}
+            {{ initialLoading && jobStore.stats.applicationsCount === 0 ? '...' : jobStore.stats.applicationsCount }}
           </p>
           <p class="text-xs font-medium text-slate-500 mt-0.5">Candidatures transmises</p>
         </div>
@@ -230,7 +237,35 @@ onMounted(async () => {
         </RouterLink>
       </div>
 
-      <div v-if="jobStore.jobs.length > 0" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Etat de chargement initial ou en cours -->
+      <div
+        v-if="(initialLoading || jobStore.loading) && jobStore.jobs.length === 0"
+        class="space-y-5"
+      >
+        <div class="flex items-center justify-center gap-2.5 py-4 text-sm font-semibold text-brand-sky">
+          <Loader2 class="w-5 h-5 animate-spin" />
+          <span>Chargement des offres d'emploi en cours...</span>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div
+            v-for="n in 4"
+            :key="n"
+            class="bg-white rounded-2xl border border-slate-200/80 p-6 space-y-4 animate-pulse"
+          >
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl bg-slate-200 shrink-0" />
+              <div class="space-y-2 flex-1">
+                <div class="h-3 w-28 rounded bg-slate-200" />
+                <div class="h-4 w-56 rounded bg-slate-200" />
+              </div>
+            </div>
+            <div class="h-3 w-48 rounded bg-slate-100" />
+            <div class="h-3 w-full rounded bg-slate-100" />
+          </div>
+        </div>
+      </div>
+
+      <div v-else-if="jobStore.jobs.length > 0" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <JobCard v-for="job in jobStore.jobs.slice(0, 6)" :key="job.id" :job="job" />
       </div>
 
