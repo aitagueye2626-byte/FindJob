@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
-import { ArrowLeft, MapPin, Globe, Mail, Phone, BadgeCheck } from 'lucide-vue-next';
+import { ArrowLeft, MapPin, Globe, Mail, Phone, BadgeCheck, Loader2 } from 'lucide-vue-next';
 import JobCard from '@/components/jobs/JobCard.vue';
 import { useJobStore } from '@/stores/jobStore';
 import { extractApiError } from '@/services/api';
@@ -10,12 +10,16 @@ import { getInitials } from '@/utils/formatters';
 const route = useRoute();
 const jobStore = useJobStore();
 const errorMessage = ref('');
+const initialLoading = ref(true);
 
 onMounted(async () => {
+  initialLoading.value = true;
   try {
     await jobStore.loadCompanyDetail(String(route.params.id));
   } catch (error) {
     errorMessage.value = extractApiError(error, 'Entreprise introuvable.');
+  } finally {
+    initialLoading.value = false;
   }
 });
 </script>
@@ -30,8 +34,12 @@ onMounted(async () => {
       <span>Retour aux entreprises</span>
     </RouterLink>
 
-    <div v-if="jobStore.loading" class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
-      Chargement du profil entreprise...
+    <div
+      v-if="initialLoading || jobStore.loading"
+      class="bg-white rounded-2xl border border-slate-200 py-14 flex items-center justify-center gap-2.5 text-sm font-medium text-slate-600"
+    >
+      <Loader2 class="w-5 h-5 animate-spin" />
+      <span>Chargement du profil entreprise en cours...</span>
     </div>
 
     <div

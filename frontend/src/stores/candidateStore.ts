@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import {
   createEducationRequest,
@@ -18,24 +18,25 @@ import type { CandidateDashboardData, CandidateFullProfile } from '@/types/appli
 export const useCandidateStore = defineStore('candidate', () => {
   const dashboard = ref<CandidateDashboardData | null>(null);
   const profile = ref<CandidateFullProfile | null>(null);
-  const loading = ref(false);
+  const pendingCount = ref(0);
+  const loading = computed(() => pendingCount.value > 0);
   const saving = ref(false);
 
   async function loadDashboard(): Promise<void> {
-    loading.value = true;
+    pendingCount.value += 1;
     try {
       dashboard.value = await fetchCandidateDashboard();
     } finally {
-      loading.value = false;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
     }
   }
 
   async function loadProfile(): Promise<void> {
-    loading.value = true;
+    pendingCount.value += 1;
     try {
       profile.value = await fetchCandidateProfile();
     } finally {
-      loading.value = false;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
     }
   }
 

@@ -511,7 +511,7 @@ export async function applyToJob(userId: string, jobId: string, coverLetter?: st
         title: 'Nouvelle candidature reçue',
         message: `${profile.firstName} ${profile.lastName} a postulé à l'offre « ${job.title} ».`,
         type: 'NEW_APPLICATION',
-        link: '/recruteur/candidatures',
+        link: '/recruteur/offres?tab=candidatures',
       })),
     });
   }

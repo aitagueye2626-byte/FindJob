@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
-import { Download } from 'lucide-vue-next';
+import { computed, onMounted, ref } from 'vue';
+import { Download, Loader2 } from 'lucide-vue-next';
 import StatusDistributionChart, {
   type ChartBarItem,
 } from '@/components/dashboard/StatusDistributionChart.vue';
 import { useAdminStore } from '@/stores/adminStore';
 
 const adminStore = useAdminStore();
+const initialLoading = ref(true);
 
 const sectorChartItems = computed<ChartBarItem[]>(() => {
   return (adminStore.analytics?.jobsBySector ?? []).map((item) => ({
@@ -45,7 +46,12 @@ function exportCsvReport(): void {
 }
 
 onMounted(async () => {
-  await adminStore.loadAnalytics();
+  initialLoading.value = true;
+  try {
+    await adminStore.loadAnalytics();
+  } finally {
+    initialLoading.value = false;
+  }
 });
 </script>
 
@@ -77,6 +83,15 @@ onMounted(async () => {
       </button>
     </div>
 
+    <div
+      v-if="initialLoading || (adminStore.loading && !adminStore.analytics)"
+      class="bg-white rounded-2xl border border-slate-200 py-14 flex items-center justify-center gap-2.5 text-sm font-medium text-slate-600"
+    >
+      <Loader2 class="w-5 h-5 animate-spin" />
+      <span>Chargement des statistiques et rapports en cours...</span>
+    </div>
+
+    <template v-else>
     <!-- 1. Évolution mensuelle des inscriptions -->
     <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
       <h2 class="text-base font-bold text-brand-navy mb-4">
@@ -134,5 +149,6 @@ onMounted(async () => {
         </table>
       </div>
     </section>
+    </template>
   </div>
 </template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
-import { Check, X, Trash2, Search } from 'lucide-vue-next';
+import { Check, X, Trash2, Search, Loader2 } from 'lucide-vue-next';
 import ConfirmModal from '@/components/admin/ConfirmModal.vue';
 import { useAdminStore } from '@/stores/adminStore';
 import { useNotificationStore } from '@/stores/notificationStore';
@@ -18,6 +18,7 @@ const q = ref('');
 const statusFilter = ref('');
 const sectorFilter = ref('');
 const companyFilter = ref('');
+const initialLoading = ref(true);
 
 const modal = reactive<{
   open: boolean;
@@ -74,12 +75,17 @@ async function handleModalConfirm(note: string): Promise<void> {
 }
 
 onMounted(async () => {
-  const [refs] = await Promise.all([
-    fetchReferentialsRequest(),
-    adminStore.loadCompanies(),
-    applyFilters(),
-  ]);
-  sectors.value = refs.sectors;
+  initialLoading.value = true;
+  try {
+    const [refs] = await Promise.all([
+      fetchReferentialsRequest(),
+      adminStore.loadCompanies(),
+      applyFilters(),
+    ]);
+    sectors.value = refs.sectors;
+  } finally {
+    initialLoading.value = false;
+  }
 });
 </script>
 
@@ -145,9 +151,18 @@ onMounted(async () => {
       </select>
     </form>
 
+    <!-- État de chargement -->
+    <div
+      v-if="initialLoading || adminStore.loading"
+      class="bg-white rounded-2xl border border-slate-200 py-14 flex items-center justify-center gap-2.5 text-sm font-medium text-slate-600"
+    >
+      <Loader2 class="w-5 h-5 animate-spin" />
+      <span>Chargement des offres d'emploi en cours...</span>
+    </div>
+
     <!-- Tableau -->
     <div
-      v-if="adminStore.jobs.length > 0"
+      v-else-if="adminStore.jobs.length > 0"
       class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
     >
       <div class="overflow-x-auto">

@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import {
   addAdminReferentialRequest,
@@ -43,23 +43,24 @@ export const useAdminStore = defineStore('admin', () => {
   const reports = ref<AdminReportItem[]>([]);
   const analytics = ref<AdminAnalyticsData | null>(null);
   const settingsData = ref<AdminSettingsPayload | null>(null);
-  const loading = ref(false);
+  const pendingCount = ref(0);
+  const loading = computed(() => pendingCount.value > 0);
 
   async function loadDashboard(): Promise<void> {
-    loading.value = true;
+    pendingCount.value += 1;
     try {
       dashboard.value = await fetchAdminDashboard();
     } finally {
-      loading.value = false;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
     }
   }
 
   async function loadUsers(params?: { q?: string; role?: string; status?: string }): Promise<void> {
-    loading.value = true;
+    pendingCount.value += 1;
     try {
       users.value = await fetchAdminUsers(params);
     } finally {
-      loading.value = false;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
     }
   }
 
@@ -87,11 +88,11 @@ export const useAdminStore = defineStore('admin', () => {
     companyId?: string;
     q?: string;
   }): Promise<void> {
-    loading.value = true;
+    pendingCount.value += 1;
     try {
       jobs.value = await fetchAdminJobs(params);
     } finally {
-      loading.value = false;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
     }
   }
 
@@ -110,11 +111,11 @@ export const useAdminStore = defineStore('admin', () => {
   }
 
   async function loadCompanies(params?: { status?: string; q?: string }): Promise<void> {
-    loading.value = true;
+    pendingCount.value += 1;
     try {
       companies.value = await fetchAdminCompanies(params);
     } finally {
-      loading.value = false;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
     }
   }
 
@@ -128,11 +129,11 @@ export const useAdminStore = defineStore('admin', () => {
   }
 
   async function loadReports(status?: string): Promise<void> {
-    loading.value = true;
+    pendingCount.value += 1;
     try {
       reports.value = await fetchAdminReports(status);
     } finally {
-      loading.value = false;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
     }
   }
 
@@ -150,20 +151,20 @@ export const useAdminStore = defineStore('admin', () => {
   }
 
   async function loadAnalytics(): Promise<void> {
-    loading.value = true;
+    pendingCount.value += 1;
     try {
       analytics.value = await fetchAdminAnalytics();
     } finally {
-      loading.value = false;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
     }
   }
 
   async function loadSettings(): Promise<void> {
-    loading.value = true;
+    pendingCount.value += 1;
     try {
       settingsData.value = await fetchAdminSettings();
     } finally {
-      loading.value = false;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
     }
   }
 

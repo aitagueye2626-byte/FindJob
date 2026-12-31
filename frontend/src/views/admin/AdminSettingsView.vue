@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
-import { Plus, Trash2, Save } from 'lucide-vue-next';
+import { Plus, Trash2, Save, Loader2 } from 'lucide-vue-next';
 import { useAdminStore } from '@/stores/adminStore';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { extractApiError } from '@/services/api';
@@ -16,6 +16,7 @@ const settingsForm = reactive({
 
 const newSector = ref('');
 const newCategory = ref('');
+const initialLoading = ref(true);
 
 function syncForm(): void {
   for (const item of adminStore.settingsData?.settings ?? []) {
@@ -58,8 +59,13 @@ async function handleRemove(kind: 'sector' | 'category', id: string): Promise<vo
 }
 
 onMounted(async () => {
-  await adminStore.loadSettings();
-  syncForm();
+  initialLoading.value = true;
+  try {
+    await adminStore.loadSettings();
+    syncForm();
+  } finally {
+    initialLoading.value = false;
+  }
 });
 </script>
 
@@ -78,6 +84,15 @@ onMounted(async () => {
       </p>
     </div>
 
+    <div
+      v-if="initialLoading || (adminStore.loading && !adminStore.settingsData)"
+      class="bg-white rounded-2xl border border-slate-200 py-14 flex items-center justify-center gap-2.5 text-sm font-medium text-slate-600"
+    >
+      <Loader2 class="w-5 h-5 animate-spin" />
+      <span>Chargement des paramètres en cours...</span>
+    </div>
+
+    <template v-else>
     <!-- 1. Paramètres généraux -->
     <form
       class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4"
@@ -214,5 +229,6 @@ onMounted(async () => {
         </ul>
       </section>
     </div>
+    </template>
   </div>
 </template>

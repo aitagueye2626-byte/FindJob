@@ -46,8 +46,8 @@ app.use(
   })
 );
 
-// 2. Permettre à Express de lire le corps JSON des requêtes POST / PUT / PATCH
-app.use(express.json());
+// 2. Permettre à Express de lire le corps JSON des requêtes POST / PUT / PATCH (jusqu'à 5 Mo pour les logos importés)
+app.use(express.json({ limit: '5mb' }));
 
 // 3. Route de vérification (Healthcheck) pour tester que l'API et PostgreSQL répondent
 app.get('/api/health', async (_req: Request, res: Response) => {

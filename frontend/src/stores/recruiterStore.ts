@@ -1,4 +1,4 @@
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
 import {
   createRecruiterJobRequest,
@@ -27,25 +27,26 @@ export const useRecruiterStore = defineStore('recruiter', () => {
   const company = ref<CompanySummary | null>(null);
   const jobs = ref<Job[]>([]);
   const applications = ref<RecruiterApplicationItem[]>([]);
-  const loading = ref(false);
+  const pendingCount = ref(0);
+  const loading = computed(() => pendingCount.value > 0);
   const saving = ref(false);
 
   async function loadDashboard(): Promise<void> {
-    loading.value = true;
+    pendingCount.value += 1;
     try {
       dashboard.value = await fetchRecruiterDashboard();
       company.value = dashboard.value.company;
     } finally {
-      loading.value = false;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
     }
   }
 
   async function loadCompany(): Promise<void> {
-    loading.value = true;
+    pendingCount.value += 1;
     try {
       company.value = await fetchRecruiterCompany();
     } finally {
-      loading.value = false;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
     }
   }
 
@@ -61,11 +62,11 @@ export const useRecruiterStore = defineStore('recruiter', () => {
   }
 
   async function loadJobs(): Promise<void> {
-    loading.value = true;
+    pendingCount.value += 1;
     try {
       jobs.value = await fetchRecruiterJobs();
     } finally {
-      loading.value = false;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
     }
   }
 
@@ -111,11 +112,11 @@ export const useRecruiterStore = defineStore('recruiter', () => {
   }
 
   async function loadApplications(params?: { jobId?: string; status?: string }): Promise<void> {
-    loading.value = true;
+    pendingCount.value += 1;
     try {
       applications.value = await fetchRecruiterApplications(params);
     } finally {
-      loading.value = false;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
     }
   }
 

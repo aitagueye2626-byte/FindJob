@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
-import { Search, Ban, CheckCircle2, Trash2, Eye, X } from 'lucide-vue-next';
+import { Search, Ban, CheckCircle2, Trash2, Eye, X, Loader2 } from 'lucide-vue-next';
 import ConfirmModal from '@/components/admin/ConfirmModal.vue';
 import { useAdminStore } from '@/stores/adminStore';
 import { useAuthStore } from '@/stores/authStore';
@@ -16,6 +16,7 @@ const notificationStore = useNotificationStore();
 const q = ref('');
 const roleFilter = ref('');
 const statusFilter = ref('');
+const initialLoading = ref(true);
 
 const editingUser = ref<AdminUserItem | null>(null);
 
@@ -79,7 +80,12 @@ async function executeConfirmed(): Promise<void> {
 }
 
 onMounted(async () => {
-  await applyFilters();
+  initialLoading.value = true;
+  try {
+    await applyFilters();
+  } finally {
+    initialLoading.value = false;
+  }
 });
 </script>
 
@@ -132,8 +138,20 @@ onMounted(async () => {
       </select>
     </form>
 
+    <!-- État de chargement -->
+    <div
+      v-if="initialLoading || adminStore.loading"
+      class="bg-white rounded-2xl border border-slate-200 py-14 flex items-center justify-center gap-2.5 text-sm font-medium text-slate-600"
+    >
+      <Loader2 class="w-5 h-5 animate-spin" />
+      <span>Chargement des utilisateurs en cours...</span>
+    </div>
+
     <!-- Tableau -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div
+      v-else-if="adminStore.users.length > 0"
+      class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
+    >
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
           <thead class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
@@ -231,6 +249,13 @@ onMounted(async () => {
           </tbody>
         </table>
       </div>
+    </div>
+
+    <div
+      v-else
+      class="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center text-sm text-slate-500"
+    >
+      Aucun utilisateur trouvé.
     </div>
 
     <!-- Modale de consultation fiche compte (lecture seule — superviseur) -->

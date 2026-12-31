@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import { Briefcase, Users, Clock, CheckCircle2, ArrowRight } from 'lucide-vue-next';
+import { Briefcase, Users, Clock, CheckCircle2, ArrowRight, Loader2 } from 'lucide-vue-next';
 import StatusDistributionChart, {
   type ChartBarItem,
 } from '@/components/dashboard/StatusDistributionChart.vue';
@@ -10,6 +10,7 @@ import { useRecruiterStore } from '@/stores/recruiterStore';
 import { formatDateFr } from '@/utils/formatters';
 
 const recruiterStore = useRecruiterStore();
+const initialLoading = ref(true);
 
 const chartItems = computed<ChartBarItem[]>(() => {
   const b = recruiterStore.dashboard?.statusBreakdown;
@@ -25,7 +26,12 @@ const chartItems = computed<ChartBarItem[]>(() => {
 });
 
 onMounted(async () => {
-  await recruiterStore.loadDashboard();
+  initialLoading.value = true;
+  try {
+    await recruiterStore.loadDashboard();
+  } finally {
+    initialLoading.value = false;
+  }
 });
 </script>
 
@@ -52,6 +58,15 @@ onMounted(async () => {
       </RouterLink>
     </div>
 
+    <div
+      v-if="initialLoading || (recruiterStore.loading && !recruiterStore.dashboard)"
+      class="bg-white rounded-2xl border border-slate-200 py-14 flex items-center justify-center gap-2.5 text-sm font-medium text-slate-600"
+    >
+      <Loader2 class="w-5 h-5 animate-spin" />
+      <span>Chargement du tableau de bord en cours...</span>
+    </div>
+
+    <template v-else>
     <!-- 4 Cartes KPI sobres -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="bg-white rounded-2xl border border-slate-200 p-5 flex items-center gap-4">
@@ -115,7 +130,7 @@ onMounted(async () => {
           <div class="flex items-center justify-between mb-4">
             <h2 class="text-base font-bold text-slate-900">Dernières candidatures reçues</h2>
             <RouterLink
-              to="/recruteur/candidatures"
+              :to="{ path: '/recruteur/offres', query: { tab: 'candidatures' } }"
               class="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:underline"
             >
               <span>Tout gérer</span>
@@ -150,5 +165,6 @@ onMounted(async () => {
         </div>
       </div>
     </div>
+    </template>
   </div>
 </template>

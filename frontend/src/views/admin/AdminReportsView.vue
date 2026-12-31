@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { CheckCircle2, XCircle, X } from 'lucide-vue-next';
+import { CheckCircle2, XCircle, X, Loader2 } from 'lucide-vue-next';
 import { useAdminStore } from '@/stores/adminStore';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { extractApiError } from '@/services/api';
@@ -11,6 +11,7 @@ const adminStore = useAdminStore();
 const notificationStore = useNotificationStore();
 
 const statusFilter = ref('');
+const initialLoading = ref(true);
 const activeReport = ref<AdminReportItem | null>(null);
 const decisionStatus = ref<'RESOLVED' | 'DISMISSED'>('RESOLVED');
 const decisionNote = ref('');
@@ -43,7 +44,12 @@ async function handleSubmitDecision(): Promise<void> {
 }
 
 onMounted(async () => {
-  await loadList();
+  initialLoading.value = true;
+  try {
+    await loadList();
+  } finally {
+    initialLoading.value = false;
+  }
 });
 </script>
 
@@ -75,7 +81,15 @@ onMounted(async () => {
     </div>
 
     <div
-      v-if="adminStore.reports.length > 0"
+      v-if="initialLoading || adminStore.loading"
+      class="bg-white rounded-2xl border border-slate-200 py-14 flex items-center justify-center gap-2.5 text-sm font-medium text-slate-600"
+    >
+      <Loader2 class="w-5 h-5 animate-spin" />
+      <span>Chargement des signalements en cours...</span>
+    </div>
+
+    <div
+      v-else-if="adminStore.reports.length > 0"
       class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
     >
       <div class="overflow-x-auto">

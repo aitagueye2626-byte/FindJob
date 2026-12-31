@@ -116,7 +116,7 @@ onMounted(async () => {
         </div>
         <div>
           <p class="text-2xl font-bold text-slate-900">
-            {{ candidateStore.dashboard?.stats.totalSent ?? 0 }}
+            {{ initialLoading && !candidateStore.dashboard ? '...' : (candidateStore.dashboard?.stats.totalSent ?? 0) }}
           </p>
           <p class="text-xs font-medium text-slate-500">Candidatures envoyées</p>
         </div>
@@ -128,7 +128,7 @@ onMounted(async () => {
         </div>
         <div>
           <p class="text-2xl font-bold text-slate-900">
-            {{ candidateStore.dashboard?.stats.pending ?? 0 }}
+            {{ initialLoading && !candidateStore.dashboard ? '...' : (candidateStore.dashboard?.stats.pending ?? 0) }}
           </p>
           <p class="text-xs font-medium text-slate-500">En attente / examen</p>
         </div>
@@ -140,7 +140,7 @@ onMounted(async () => {
         </div>
         <div>
           <p class="text-2xl font-bold text-slate-900">
-            {{ candidateStore.dashboard?.stats.accepted ?? 0 }}
+            {{ initialLoading && !candidateStore.dashboard ? '...' : (candidateStore.dashboard?.stats.accepted ?? 0) }}
           </p>
           <p class="text-xs font-medium text-slate-500">Candidatures acceptées</p>
         </div>
@@ -152,7 +152,7 @@ onMounted(async () => {
         </div>
         <div>
           <p class="text-2xl font-bold text-slate-900">
-            {{ candidateStore.dashboard?.stats.rejected ?? 0 }}
+            {{ initialLoading && !candidateStore.dashboard ? '...' : (candidateStore.dashboard?.stats.rejected ?? 0) }}
           </p>
           <p class="text-xs font-medium text-slate-500">Candidatures refusées</p>
         </div>
@@ -261,11 +261,11 @@ onMounted(async () => {
 
       <!-- Liste des offres -->
       <div
-        v-if="(initialLoading || jobStore.loading) && jobStore.jobs.length === 0"
+        v-if="initialLoading || jobStore.loading"
         class="bg-white rounded-2xl border border-slate-200 py-12 flex items-center justify-center gap-2.5 text-sm font-medium text-slate-600"
       >
         <Loader2 class="w-5 h-5 animate-spin" />
-        <span>Chargement des offres d'emploi...</span>
+        <span>Chargement des offres d'emploi en cours...</span>
       </div>
 
       <div v-else-if="jobStore.jobs.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-5">

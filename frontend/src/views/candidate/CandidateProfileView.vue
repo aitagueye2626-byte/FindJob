@@ -10,6 +10,7 @@ import {
   Eye,
   Download,
   CheckCircle2,
+  Loader2,
 } from 'lucide-vue-next';
 import { useCandidateStore } from '@/stores/candidateStore';
 import { useNotificationStore } from '@/stores/notificationStore';
@@ -24,6 +25,7 @@ const authStore = useAuthStore();
 
 const newSkillInput = ref('');
 const selectedCvFile = ref<File | null>(null);
+const initialLoading = ref(true);
 
 const form = reactive({
   firstName: '',
@@ -216,8 +218,13 @@ async function handleAddEducation(): Promise<void> {
 }
 
 onMounted(async () => {
-  await candidateStore.loadProfile();
-  populateForm();
+  initialLoading.value = true;
+  try {
+    await candidateStore.loadProfile();
+    populateForm();
+  } finally {
+    initialLoading.value = false;
+  }
 });
 </script>
 
@@ -233,6 +240,15 @@ onMounted(async () => {
       </p>
     </div>
 
+    <div
+      v-if="initialLoading"
+      class="bg-white rounded-2xl border border-slate-200 py-14 flex items-center justify-center gap-2.5 text-sm font-medium text-slate-600"
+    >
+      <Loader2 class="w-5 h-5 animate-spin" />
+      <span>Chargement de votre profil professionnel en cours...</span>
+    </div>
+
+    <template v-else>
     <!-- 1. Informations personnelles & saisie libre des compétences -->
     <form
       class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6"
@@ -691,5 +707,6 @@ onMounted(async () => {
         </button>
       </form>
     </section>
+    </template>
   </div>
 </template>

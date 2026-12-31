@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
-import { ArrowLeft, Plus, Save, X } from 'lucide-vue-next';
+import { ArrowLeft, Plus, Save, X, Loader2 } from 'lucide-vue-next';
 import { useRecruiterStore } from '@/stores/recruiterStore';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { fetchReferentialsRequest } from '@/services/authService';
@@ -19,6 +19,7 @@ const isEdit = computed(() => Boolean(jobId.value));
 
 const categories = ref<JobCategory[]>([]);
 const newSkillInput = ref('');
+const initialLoading = ref(true);
 
 const form = reactive({
   title: '',
@@ -81,28 +82,33 @@ async function handleSubmit(): Promise<void> {
 }
 
 onMounted(async () => {
-  const refs = await fetchReferentialsRequest();
-  categories.value = refs.categories;
+  initialLoading.value = true;
+  try {
+    const refs = await fetchReferentialsRequest();
+    categories.value = refs.categories;
 
-  if (isEdit.value) {
-    try {
-      const job = await recruiterStore.loadJobById(jobId.value);
-      form.title = job.title;
-      form.categoryId = job.categoryId || '';
-      form.city = job.city;
-      form.contractType = job.contractType;
-      form.experienceLevel = job.experienceLevel;
-      form.salaryMin = job.salaryMin !== null ? String(job.salaryMin) : '';
-      form.salaryMax = job.salaryMax !== null ? String(job.salaryMax) : '';
-      form.currency = job.currency || 'FCFA';
-      form.deadline = job.deadline ? job.deadline.slice(0, 10) : '';
-      form.description = job.description;
-      form.missions = job.missions;
-      form.skillNames = job.skills.map((s) => s.name);
-    } catch (error) {
-      notificationStore.error(extractApiError(error));
-      await router.push('/recruteur/offres');
+    if (isEdit.value) {
+      try {
+        const job = await recruiterStore.loadJobById(jobId.value);
+        form.title = job.title;
+        form.categoryId = job.categoryId || '';
+        form.city = job.city;
+        form.contractType = job.contractType;
+        form.experienceLevel = job.experienceLevel;
+        form.salaryMin = job.salaryMin !== null ? String(job.salaryMin) : '';
+        form.salaryMax = job.salaryMax !== null ? String(job.salaryMax) : '';
+        form.currency = job.currency || 'FCFA';
+        form.deadline = job.deadline ? job.deadline.slice(0, 10) : '';
+        form.description = job.description;
+        form.missions = job.missions;
+        form.skillNames = job.skills.map((s) => s.name);
+      } catch (error) {
+        notificationStore.error(extractApiError(error));
+        await router.push('/recruteur/offres');
+      }
     }
+  } finally {
+    initialLoading.value = false;
   }
 });
 </script>
@@ -126,7 +132,16 @@ onMounted(async () => {
       </h1>
     </div>
 
+    <div
+      v-if="initialLoading"
+      class="bg-white rounded-2xl border border-slate-200 py-14 flex items-center justify-center gap-2.5 text-sm font-medium text-slate-600"
+    >
+      <Loader2 class="w-5 h-5 animate-spin" />
+      <span>Chargement du formulaire en cours...</span>
+    </div>
+
     <form
+      v-else
       class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-5"
       @submit.prevent="handleSubmit"
     >
@@ -273,14 +288,19 @@ onMounted(async () => {
       </div>
 
       <div class="space-y-2.5">
-        <label class="block text-sm font-bold text-slate-900">
-          Compétences souhaitées ({{ form.skillNames.length }})
-        </label>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600">
+            Compétences recherchées pour ce poste (saisie libre)
+          </label>
+          <p class="text-[11px] text-slate-500 mt-0.5">
+            Saisissez librement les compétences attendues pour cette offre (séparées par des virgules ou avec Entrée).
+          </p>
+        </div>
         <div class="flex gap-2">
           <input
             v-model="newSkillInput"
             type="text"
-            placeholder="Ex : Vue.js, TypeScript, Comptabilité..."
+            placeholder="Ex : Vue.js, TypeScript, Comptabilité, Gestion de projet..."
             class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-slate-600 focus:outline-none"
             @keydown.enter.prevent="addTypedSkills"
           />

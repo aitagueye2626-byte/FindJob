@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import {
   Users,
@@ -9,6 +9,7 @@ import {
   Send,
   Flag,
   History,
+  Loader2,
 } from 'lucide-vue-next';
 import StatusDistributionChart, {
   type ChartBarItem,
@@ -17,6 +18,7 @@ import { useAdminStore } from '@/stores/adminStore';
 import { formatDateFr } from '@/utils/formatters';
 
 const adminStore = useAdminStore();
+const initialLoading = ref(true);
 
 const jobChartItems = computed<ChartBarItem[]>(() => {
   const c = adminStore.dashboard?.jobCounts;
@@ -45,7 +47,12 @@ const appChartItems = computed<ChartBarItem[]>(() => {
 });
 
 onMounted(async () => {
-  await adminStore.loadDashboard();
+  initialLoading.value = true;
+  try {
+    await adminStore.loadDashboard();
+  } finally {
+    initialLoading.value = false;
+  }
 });
 </script>
 
@@ -67,6 +74,15 @@ onMounted(async () => {
       <strong class="text-slate-900">Périmètre Superviseur :</strong> l'administrateur supervise le bon fonctionnement de la plateforme, vérifie les entreprises et traite les signalements. Les demandes de candidature et les CV restent strictement confidentiels entre chaque candidat et la société auprès de laquelle il postule, qui est seule décisionnaire pour valider ou refuser une candidature.
     </div>
 
+    <div
+      v-if="initialLoading || (adminStore.loading && !adminStore.dashboard)"
+      class="bg-white rounded-2xl border border-slate-200 py-14 flex items-center justify-center gap-2.5 text-sm font-medium text-slate-600"
+    >
+      <Loader2 class="w-5 h-5 animate-spin" />
+      <span>Chargement du tableau de bord en cours...</span>
+    </div>
+
+    <template v-else>
     <!-- KPIs Globaux sobres -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       <RouterLink
@@ -207,5 +223,6 @@ onMounted(async () => {
         Aucune action administrative enregistrée pour le moment.
       </p>
     </section>
+    </template>
   </div>
 </template>

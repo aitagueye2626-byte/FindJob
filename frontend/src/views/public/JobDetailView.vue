@@ -13,6 +13,7 @@ import {
   BadgeCheck,
   Building2,
   Flag,
+  Loader2,
 } from 'lucide-vue-next';
 import { useJobStore } from '@/stores/jobStore';
 import { useAuthStore } from '@/stores/authStore';
@@ -37,6 +38,7 @@ const notificationStore = useNotificationStore();
 const errorMessage = ref('');
 const reportOpen = ref(false);
 const reportReason = ref('');
+const initialLoading = ref(true);
 
 async function handleReportJob(): Promise<void> {
   const job = jobStore.currentJob;
@@ -99,6 +101,7 @@ async function handleApplyClick(): Promise<void> {
 
 onMounted(async () => {
   errorMessage.value = '';
+  initialLoading.value = true;
   try {
     await jobStore.loadJobDetail(String(route.params.id));
     if (authStore.isCandidate) {
@@ -106,6 +109,8 @@ onMounted(async () => {
     }
   } catch (error) {
     errorMessage.value = extractApiError(error, 'Offre introuvable.');
+  } finally {
+    initialLoading.value = false;
   }
 });
 </script>
@@ -120,8 +125,12 @@ onMounted(async () => {
       <span>Retour aux offres</span>
     </RouterLink>
 
-    <div v-if="jobStore.loading" class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
-      Chargement de l'offre...
+    <div
+      v-if="initialLoading || jobStore.loading"
+      class="bg-white rounded-2xl border border-slate-200 py-14 flex items-center justify-center gap-2.5 text-sm font-medium text-slate-600"
+    >
+      <Loader2 class="w-5 h-5 animate-spin" />
+      <span>Chargement des détails de l'offre en cours...</span>
     </div>
 
     <div
@@ -323,10 +332,10 @@ onMounted(async () => {
               espace recruteur.
             </p>
             <RouterLink
-              to="/recruteur/candidatures"
-              class="inline-block font-semibold text-brand-sky hover:underline"
+              :to="{ path: '/recruteur/offres', query: { tab: 'candidatures' } }"
+              class="inline-block font-semibold text-slate-800 hover:underline"
             >
-              Gérer mes candidatures reçues →
+              Gérer mes offres et candidatures →
             </RouterLink>
           </div>
 

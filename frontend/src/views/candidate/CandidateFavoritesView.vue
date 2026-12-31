@@ -1,30 +1,41 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
+import { Loader2 } from 'lucide-vue-next';
 import JobCard from '@/components/jobs/JobCard.vue';
 import { useFavoriteStore } from '@/stores/favoriteStore';
 
 const favoriteStore = useFavoriteStore();
+const initialLoading = ref(true);
 
 onMounted(async () => {
-  await favoriteStore.loadFavorites();
+  initialLoading.value = true;
+  try {
+    await favoriteStore.loadFavorites();
+  } finally {
+    initialLoading.value = false;
+  }
 });
 </script>
 
 <template>
   <div class="space-y-6">
     <div>
-      <span class="text-xs font-bold uppercase tracking-wider text-brand-sky">
+      <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
         Offres sauvegardées
       </span>
-      <h1 class="text-2xl sm:text-3xl font-bold text-brand-navy mt-1">Mes favoris</h1>
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Mes favoris</h1>
       <p class="text-sm text-slate-500 mt-1">
         Retrouvez ici toutes les offres que vous avez mises de côté pour postuler plus tard.
       </p>
     </div>
 
-    <div v-if="favoriteStore.loading" class="text-center py-12 text-sm text-slate-500">
-      Chargement de vos favoris...
+    <div
+      v-if="initialLoading || favoriteStore.loading"
+      class="bg-white rounded-2xl border border-slate-200 py-14 flex items-center justify-center gap-2.5 text-sm font-medium text-slate-600"
+    >
+      <Loader2 class="w-5 h-5 animate-spin" />
+      <span>Chargement de vos offres favorites en cours...</span>
     </div>
 
     <div
@@ -38,15 +49,15 @@ onMounted(async () => {
       v-else
       class="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center"
     >
-      <p class="text-base font-bold text-brand-navy mb-1">Aucune offre en favori</p>
+      <p class="text-base font-bold text-slate-900 mb-1">Aucune offre en favori</p>
       <p class="text-sm text-slate-500 mb-4">
         Cliquez sur l'icône cœur d'une offre pour l'enregistrer ici.
       </p>
       <RouterLink
-        to="/offres"
-        class="inline-block rounded-xl bg-brand-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-navy-light"
+        to="/candidat/dashboard"
+        class="inline-block rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
       >
-        Parcourir les offres →
+        Parcourir les offres
       </RouterLink>
     </div>
   </div>

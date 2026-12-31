@@ -95,9 +95,9 @@ onMounted(async () => {
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
       <div
         v-if="initialLoading || jobStore.loading"
-        class="bg-white rounded-2xl border border-slate-200/80 py-12 flex flex-col items-center justify-center gap-3 text-sm font-semibold text-brand-sky"
+        class="bg-white rounded-2xl border border-slate-200 py-14 flex items-center justify-center gap-2.5 text-sm font-medium text-slate-600"
       >
-        <Loader2 class="w-6 h-6 animate-spin" />
+        <Loader2 class="w-5 h-5 animate-spin" />
         <span>Chargement des entreprises en cours...</span>
       </div>
 
@@ -109,12 +109,12 @@ onMounted(async () => {
           v-for="company in jobStore.companies"
           :key="company.id"
           :to="`/entreprises/${company.id}`"
-          class="bg-white rounded-2xl border border-slate-200/90 p-6 hover:border-brand-sky/50 hover:shadow-lg hover:shadow-slate-900/5 transition flex flex-col justify-between gap-4"
+          class="bg-white rounded-2xl border border-slate-200 p-6 hover:border-slate-400 hover:shadow-md transition flex flex-col justify-between gap-4"
         >
           <div>
             <div class="flex items-start gap-3.5">
               <div
-                class="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-100 text-brand-navy font-display font-bold flex items-center justify-center shrink-0 overflow-hidden"
+                class="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 font-display font-bold flex items-center justify-center shrink-0 overflow-hidden"
               >
                 <img
                   v-if="company.logoUrl"
@@ -126,15 +126,15 @@ onMounted(async () => {
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <h2 class="font-display text-lg font-bold text-brand-navy truncate">
+                  <h2 class="font-display text-lg font-bold text-slate-900 truncate">
                     {{ company.name }}
                   </h2>
                   <BadgeCheck
                     v-if="company.verificationStatus === 'VERIFIED'"
-                    class="w-4 h-4 text-brand-sky shrink-0"
+                    class="w-4 h-4 text-slate-600 shrink-0"
                   />
                 </div>
-                <p v-if="company.sector" class="text-xs font-medium text-brand-sky">
+                <p v-if="company.sector" class="text-xs font-medium text-slate-500">
                   {{ company.sector.name }}
                 </p>
               </div>
@@ -152,11 +152,11 @@ onMounted(async () => {
             class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500"
           >
             <span class="inline-flex items-center gap-1">
-              <MapPin class="w-3.5 h-3.5 text-brand-sky" />
+              <MapPin class="w-3.5 h-3.5 text-slate-400" />
               {{ company.city }}, {{ company.country }}
             </span>
             <span
-              class="inline-flex items-center gap-1 rounded-full bg-sky-50 text-brand-sky px-3 py-1 font-semibold"
+              class="inline-flex items-center gap-1 rounded-full bg-slate-100 text-slate-800 px-3 py-1 font-semibold"
             >
               <Briefcase class="w-3.5 h-3.5" />
               {{ company._count?.jobs ?? 0 }} offre(s)

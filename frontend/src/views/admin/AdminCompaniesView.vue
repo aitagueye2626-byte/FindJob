@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
-import { BadgeCheck, Ban, X, Search } from 'lucide-vue-next';
+import { BadgeCheck, Ban, X, Search, Loader2 } from 'lucide-vue-next';
 import ConfirmModal from '@/components/admin/ConfirmModal.vue';
 import { useAdminStore } from '@/stores/adminStore';
 import { useNotificationStore } from '@/stores/notificationStore';
@@ -13,6 +13,7 @@ const notificationStore = useNotificationStore();
 
 const q = ref('');
 const statusFilter = ref('');
+const initialLoading = ref(true);
 
 const confirmBox = reactive<{
   open: boolean;
@@ -50,7 +51,12 @@ async function executeAction(): Promise<void> {
 }
 
 onMounted(async () => {
-  await applyFilters();
+  initialLoading.value = true;
+  try {
+    await applyFilters();
+  } finally {
+    initialLoading.value = false;
+  }
 });
 </script>
 
@@ -97,9 +103,18 @@ onMounted(async () => {
       </select>
     </form>
 
+    <!-- État de chargement -->
+    <div
+      v-if="initialLoading || adminStore.loading"
+      class="bg-white rounded-2xl border border-slate-200 py-14 flex items-center justify-center gap-2.5 text-sm font-medium text-slate-600"
+    >
+      <Loader2 class="w-5 h-5 animate-spin" />
+      <span>Chargement des entreprises en cours...</span>
+    </div>
+
     <!-- Tableau -->
     <div
-      v-if="adminStore.companies.length > 0"
+      v-else-if="adminStore.companies.length > 0"
       class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
     >
       <div class="overflow-x-auto">

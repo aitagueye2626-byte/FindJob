@@ -22,7 +22,6 @@ import RecruiterDashboardView from '@/views/recruiter/RecruiterDashboardView.vue
 import CompanyProfileView from '@/views/recruiter/CompanyProfileView.vue';
 import RecruiterJobsView from '@/views/recruiter/RecruiterJobsView.vue';
 import RecruiterJobFormView from '@/views/recruiter/RecruiterJobFormView.vue';
-import RecruiterApplicationsView from '@/views/recruiter/RecruiterApplicationsView.vue';
 import AdminDashboardView from '@/views/admin/AdminDashboardView.vue';
 import AdminUsersView from '@/views/admin/AdminUsersView.vue';
 import AdminJobsView from '@/views/admin/AdminJobsView.vue';
@@ -191,9 +190,10 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'candidatures',
-        name: 'recruiter-applications',
-        component: RecruiterApplicationsView,
-        meta: { title: 'Candidatures reçues' },
+        redirect: (to) => ({
+          path: '/recruteur/offres',
+          query: { ...to.query, tab: 'candidatures' },
+        }),
       },
     ],
   },

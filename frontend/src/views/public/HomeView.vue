@@ -24,8 +24,6 @@ const searchKeyword = ref('');
 const searchCity = ref('');
 const initialLoading = ref(true);
 
-const quickTags = ['Vue.js', 'TypeScript', 'Node.js', 'Flutter', 'Dakar', 'Stage'];
-
 const testimonials = [
   {
     name: 'Aminata Sow',
@@ -52,16 +50,6 @@ function handleHeroSearch(): void {
   if (searchKeyword.value.trim()) query.q = searchKeyword.value.trim();
   if (searchCity.value.trim()) query.city = searchCity.value.trim();
   router.push({ path: '/offres', query });
-}
-
-function quickFilter(term: string): void {
-  if (term === 'Dakar') {
-    router.push({ path: '/offres', query: { city: 'Dakar' } });
-  } else if (term === 'Stage') {
-    router.push({ path: '/offres', query: { contractType: 'STAGE' } });
-  } else {
-    router.push({ path: '/offres', query: { q: term } });
-  }
 }
 
 onMounted(async () => {
@@ -140,20 +128,6 @@ onMounted(async () => {
             Rechercher
           </button>
         </form>
-
-        <!-- Suggestions rapides sobres -->
-        <div class="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs">
-          <span class="text-slate-300 font-medium mr-1">Recherches fréquentes :</span>
-          <button
-            v-for="tag in quickTags"
-            :key="tag"
-            type="button"
-            class="px-3.5 py-1 rounded-full bg-white/12 hover:bg-white/22 backdrop-blur-md border border-white/20 text-white font-medium transition cursor-pointer"
-            @click="quickFilter(tag)"
-          >
-            {{ tag }}
-          </button>
-        </div>
       </div>
     </section>
 
@@ -296,7 +270,15 @@ onMounted(async () => {
       </div>
 
       <div
-        v-if="jobStore.companies.length > 0"
+        v-if="(initialLoading || jobStore.loading) && jobStore.companies.length === 0"
+        class="bg-white rounded-2xl border border-slate-200 py-10 flex items-center justify-center gap-2.5 text-sm font-medium text-slate-600"
+      >
+        <Loader2 class="w-5 h-5 animate-spin" />
+        <span>Chargement des entreprises en cours...</span>
+      </div>
+
+      <div
+        v-else-if="jobStore.companies.length > 0"
         class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
       >
         <RouterLink

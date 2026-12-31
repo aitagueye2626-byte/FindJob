@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
-import { Send, Eye, X, FileCheck2 } from 'lucide-vue-next';
+import { Send, Eye, X, FileCheck2, Loader2 } from 'lucide-vue-next';
 import ApplicationStatusBadge from '@/components/common/ApplicationStatusBadge.vue';
 import { useApplicationStore } from '@/stores/applicationStore';
 import { useCandidateStore } from '@/stores/candidateStore';
@@ -22,6 +22,7 @@ const notificationStore = useNotificationStore();
 const targetJob = ref<Job | null>(null);
 const coverLetter = ref('');
 const selectedApplication = ref<CandidateApplication | null>(null);
+const initialLoading = ref(true);
 
 async function handleSendApplication(): Promise<void> {
   if (!targetJob.value) return;
@@ -37,15 +38,20 @@ async function handleSendApplication(): Promise<void> {
 }
 
 onMounted(async () => {
-  await Promise.all([applicationStore.loadMyApplications(), candidateStore.loadProfile()]);
+  initialLoading.value = true;
+  try {
+    await Promise.all([applicationStore.loadMyApplications(), candidateStore.loadProfile()]);
 
-  const applyJobId = typeof route.query.applyJobId === 'string' ? route.query.applyJobId : '';
-  if (applyJobId) {
-    try {
-      targetJob.value = await jobStore.loadJobDetail(applyJobId);
-    } catch (error) {
-      notificationStore.error(extractApiError(error));
+    const applyJobId = typeof route.query.applyJobId === 'string' ? route.query.applyJobId : '';
+    if (applyJobId) {
+      try {
+        targetJob.value = await jobStore.loadJobDetail(applyJobId);
+      } catch (error) {
+        notificationStore.error(extractApiError(error));
+      }
     }
+  } finally {
+    initialLoading.value = false;
   }
 });
 </script>
@@ -137,9 +143,18 @@ onMounted(async () => {
       </div>
     </form>
 
+    <!-- État de chargement -->
+    <div
+      v-if="initialLoading || applicationStore.loading"
+      class="bg-white rounded-2xl border border-slate-200 py-14 flex items-center justify-center gap-2.5 text-sm font-medium text-slate-600"
+    >
+      <Loader2 class="w-5 h-5 animate-spin" />
+      <span>Chargement de vos candidatures en cours...</span>
+    </div>
+
     <!-- Tableau des candidatures -->
     <div
-      v-if="applicationStore.applications.length > 0"
+      v-else-if="applicationStore.applications.length > 0"
       class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
     >
       <div class="overflow-x-auto">

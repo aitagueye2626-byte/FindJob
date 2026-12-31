@@ -6,8 +6,6 @@ import {
   LayoutDashboard,
   Building2,
   FolderKanban,
-  Users,
-  PlusCircle,
   LogOut,
   Menu,
   X,
@@ -27,7 +25,6 @@ const navItems = [
   { to: '/recruteur/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
   { to: '/recruteur/entreprise', label: 'Profil entreprise', icon: Building2 },
   { to: '/recruteur/offres', label: 'Gestion des offres', icon: FolderKanban },
-  { to: '/recruteur/candidatures', label: 'Candidatures reçues', icon: Users },
 ];
 
 async function handleLogout(): Promise<void> {
@@ -55,7 +52,7 @@ async function handleLogout(): Promise<void> {
       </div>
     </div>
 
-    <!-- Sidebar Recruteur (fixe au scroll sur grand écran) -->
+    <!-- Sidebar Recruteur épurée (sans bouton Publier ni lien Candidatures séparé) -->
     <aside
       class="w-full lg:w-64 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-white border-r border-slate-200 flex-col justify-between shrink-0"
       :class="sidebarOpen ? 'flex' : 'hidden lg:flex'"
@@ -92,18 +89,7 @@ async function handleLogout(): Promise<void> {
           </span>
         </div>
 
-        <div class="p-3">
-          <RouterLink
-            to="/recruteur/offres/nouvelle"
-            class="flex items-center justify-center gap-2 rounded-lg bg-brand-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-navy-light transition"
-            @click="sidebarOpen = false"
-          >
-            <PlusCircle class="w-4 h-4" />
-            <span>Publier une offre</span>
-          </RouterLink>
-        </div>
-
-        <nav class="px-3 space-y-1">
+        <nav class="p-3 space-y-1">
           <RouterLink
             v-for="item in navItems"
             :key="item.to"
