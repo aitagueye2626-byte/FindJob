@@ -16,7 +16,6 @@ import ForgotPasswordView from '@/views/auth/ForgotPasswordView.vue';
 import ResetPasswordView from '@/views/auth/ResetPasswordView.vue';
 import CandidateDashboardView from '@/views/candidate/CandidateDashboardView.vue';
 import CandidateProfileView from '@/views/candidate/CandidateProfileView.vue';
-import CandidateCvView from '@/views/candidate/CandidateCvView.vue';
 import CandidateApplicationsView from '@/views/candidate/CandidateApplicationsView.vue';
 import CandidateFavoritesView from '@/views/candidate/CandidateFavoritesView.vue';
 import RecruiterDashboardView from '@/views/recruiter/RecruiterDashboardView.vue';
@@ -136,9 +135,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         path: 'cv',
-        name: 'candidate-cv',
-        component: CandidateCvView,
-        meta: { title: 'Mon CV' },
+        redirect: '/candidat/profil',
       },
       {
         path: 'candidatures',

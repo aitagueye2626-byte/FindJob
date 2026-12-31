@@ -27,7 +27,7 @@ async function handleSendApplication(): Promise<void> {
   if (!targetJob.value) return;
   try {
     await applicationStore.submitApplication(targetJob.value.id, coverLetter.value);
-    notificationStore.success('Votre candidature a bien été envoyée !');
+    notificationStore.success('Votre candidature a été transmise et le recruteur a reçu une notification.');
     targetJob.value = null;
     coverLetter.value = '';
     await router.replace({ path: '/candidat/candidatures', query: {} });
@@ -99,10 +99,10 @@ onMounted(async () => {
         </span>
         <RouterLink
           v-if="!candidateStore.profile?.cvUrl"
-          to="/candidat/cv"
-          class="font-semibold text-brand-sky underline"
+          to="/candidat/profil"
+          class="font-semibold text-slate-800 underline"
         >
-          Importer un CV d'abord
+          Importer un CV dans mon profil
         </RouterLink>
       </div>
 
@@ -196,8 +196,8 @@ onMounted(async () => {
         Parcourez les offres disponibles et envoyez votre première candidature.
       </p>
       <RouterLink
-        to="/offres"
-        class="inline-block rounded-xl bg-brand-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-navy-light"
+        to="/candidat/dashboard"
+        class="inline-block rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
       >
         Découvrir les offres →
       </RouterLink>

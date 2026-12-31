@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
-import { ArrowLeft, Save } from 'lucide-vue-next';
+import { ArrowLeft, Plus, Save, X } from 'lucide-vue-next';
 import { useRecruiterStore } from '@/stores/recruiterStore';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { fetchReferentialsRequest } from '@/services/authService';
 import { extractApiError } from '@/services/api';
 import { CONTRACT_LABELS, EXPERIENCE_LABELS } from '@/utils/formatters';
-import type { JobCategory, Skill } from '@/types/user';
+import type { JobCategory } from '@/types/user';
 
 const route = useRoute();
 const router = useRouter();
@@ -18,7 +18,7 @@ const jobId = computed(() => (typeof route.params.id === 'string' ? route.params
 const isEdit = computed(() => Boolean(jobId.value));
 
 const categories = ref<JobCategory[]>([]);
-const skills = ref<Skill[]>([]);
+const newSkillInput = ref('');
 
 const form = reactive({
   title: '',
@@ -32,18 +32,32 @@ const form = reactive({
   deadline: '',
   description: '',
   missions: '',
-  skillIds: [] as string[],
+  skillNames: [] as string[],
 });
 
-function toggleSkill(id: string): void {
-  if (form.skillIds.includes(id)) {
-    form.skillIds = form.skillIds.filter((s) => s !== id);
-  } else {
-    form.skillIds.push(id);
+function addTypedSkills(): void {
+  const parts = newSkillInput.value
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  for (const part of parts) {
+    const exists = form.skillNames.some((s) => s.toLowerCase() === part.toLowerCase());
+    if (!exists) {
+      form.skillNames.push(part);
+    }
   }
+  newSkillInput.value = '';
+}
+
+function removeSkill(index: number): void {
+  form.skillNames.splice(index, 1);
 }
 
 async function handleSubmit(): Promise<void> {
+  if (newSkillInput.value.trim()) {
+    addTypedSkills();
+  }
   try {
     const payload = {
       ...form,
@@ -69,7 +83,6 @@ async function handleSubmit(): Promise<void> {
 onMounted(async () => {
   const refs = await fetchReferentialsRequest();
   categories.value = refs.categories;
-  skills.value = refs.skills;
 
   if (isEdit.value) {
     try {
@@ -85,7 +98,7 @@ onMounted(async () => {
       form.deadline = job.deadline ? job.deadline.slice(0, 10) : '';
       form.description = job.description;
       form.missions = job.missions;
-      form.skillIds = job.skills.map((s) => s.id);
+      form.skillNames = job.skills.map((s) => s.name);
     } catch (error) {
       notificationStore.error(extractApiError(error));
       await router.push('/recruteur/offres');
@@ -98,23 +111,23 @@ onMounted(async () => {
   <div class="max-w-4xl space-y-6">
     <RouterLink
       to="/recruteur/offres"
-      class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-brand-navy"
+      class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
     >
       <ArrowLeft class="w-4 h-4" />
       <span>Retour à mes offres</span>
     </RouterLink>
 
     <div>
-      <span class="text-xs font-bold uppercase tracking-wider text-brand-sky">
+      <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
         {{ isEdit ? "Édition d'annonce" : 'Nouvelle annonce' }}
       </span>
-      <h1 class="text-2xl sm:text-3xl font-bold text-brand-navy mt-1">
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
         {{ isEdit ? "Modifier l'offre d'emploi" : "Publier une offre d'emploi" }}
       </h1>
     </div>
 
     <form
-      class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5"
+      class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-5"
       @submit.prevent="handleSubmit"
     >
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -127,7 +140,7 @@ onMounted(async () => {
             type="text"
             required
             placeholder="Ex : Développeur Fullstack Vue.js / Node.js"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-600 focus:outline-none"
           />
         </div>
 
@@ -135,9 +148,9 @@ onMounted(async () => {
           <label class="block text-xs font-semibold text-slate-600 mb-1">Catégorie</label>
           <select
             v-model="form.categoryId"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-slate-600 focus:outline-none"
           >
-            <option value="">— Choisir une catégorie —</option>
+            <option value="">- Choisir une catégorie -</option>
             <option v-for="cat in categories" :key="cat.id" :value="cat.id">
               {{ cat.name }}
             </option>
@@ -151,7 +164,7 @@ onMounted(async () => {
             type="text"
             required
             placeholder="Dakar"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-600 focus:outline-none"
           />
         </div>
 
@@ -159,7 +172,7 @@ onMounted(async () => {
           <label class="block text-xs font-semibold text-slate-600 mb-1">Type de contrat *</label>
           <select
             v-model="form.contractType"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-slate-600 focus:outline-none"
           >
             <option v-for="(label, code) in CONTRACT_LABELS" :key="code" :value="code">
               {{ label }}
@@ -173,7 +186,7 @@ onMounted(async () => {
           </label>
           <select
             v-model="form.experienceLevel"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-slate-600 focus:outline-none"
           >
             <option v-for="(label, code) in EXPERIENCE_LABELS" :key="code" :value="code">
               {{ label }}
@@ -191,7 +204,7 @@ onMounted(async () => {
             min="0"
             step="10000"
             placeholder="Ex : 400000"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-600 focus:outline-none"
           />
         </div>
 
@@ -205,7 +218,7 @@ onMounted(async () => {
             min="0"
             step="10000"
             placeholder="Ex : 650000"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-600 focus:outline-none"
           />
         </div>
 
@@ -213,7 +226,7 @@ onMounted(async () => {
           <label class="block text-xs font-semibold text-slate-600 mb-1">Devise</label>
           <select
             v-model="form.currency"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-slate-600 focus:outline-none"
           >
             <option value="FCFA">FCFA</option>
             <option value="EUR">EUR (€)</option>
@@ -228,7 +241,7 @@ onMounted(async () => {
           <input
             v-model="form.deadline"
             type="date"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-600 focus:outline-none"
           />
         </div>
       </div>
@@ -242,7 +255,7 @@ onMounted(async () => {
           rows="4"
           required
           placeholder="Contexte du recrutement, équipe, environnement de travail..."
-          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-sky focus:outline-none"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-600 focus:outline-none"
         />
       </div>
 
@@ -255,29 +268,47 @@ onMounted(async () => {
           rows="4"
           required
           placeholder="- Concevoir et maintenir...\n- Collaborer avec..."
-          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-sky focus:outline-none"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-600 focus:outline-none"
         />
       </div>
 
-      <div>
-        <label class="block text-sm font-bold text-brand-navy mb-2">
-          Compétences requises ({{ form.skillIds.length }} sélectionnée(s))
+      <div class="space-y-2.5">
+        <label class="block text-sm font-bold text-slate-900">
+          Compétences souhaitées ({{ form.skillNames.length }})
         </label>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex gap-2">
+          <input
+            v-model="newSkillInput"
+            type="text"
+            placeholder="Ex : Vue.js, TypeScript, Comptabilité..."
+            class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-slate-600 focus:outline-none"
+            @keydown.enter.prevent="addTypedSkills"
+          />
           <button
-            v-for="skill in skills"
-            :key="skill.id"
             type="button"
-            class="rounded-full px-3 py-1 text-xs font-semibold border transition cursor-pointer"
-            :class="
-              form.skillIds.includes(skill.id)
-                ? 'bg-brand-navy text-white border-brand-navy'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-sky'
-            "
-            @click="toggleSkill(skill.id)"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200 cursor-pointer"
+            @click="addTypedSkills"
           >
-            {{ skill.name }}
+            <Plus class="w-4 h-4" />
+            <span>Ajouter</span>
           </button>
+        </div>
+
+        <div v-if="form.skillNames.length > 0" class="flex flex-wrap gap-2 pt-1">
+          <span
+            v-for="(skillName, idx) in form.skillNames"
+            :key="skillName"
+            class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 text-white px-3 py-1 text-xs font-medium"
+          >
+            <span>{{ skillName }}</span>
+            <button
+              type="button"
+              class="text-slate-300 hover:text-white cursor-pointer"
+              @click="removeSkill(idx)"
+            >
+              <X class="w-3.5 h-3.5" />
+            </button>
+          </span>
         </div>
       </div>
 
@@ -291,7 +322,7 @@ onMounted(async () => {
         <button
           type="submit"
           :disabled="recruiterStore.saving"
-          class="inline-flex items-center gap-2 rounded-xl bg-brand-navy px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-navy-light transition disabled:opacity-60 cursor-pointer"
+          class="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition disabled:opacity-60 cursor-pointer"
         >
           <Save class="w-4 h-4" />
           <span>{{ isEdit ? 'Enregistrer les modifications' : "Publier l'offre" }}</span>

@@ -118,6 +118,58 @@ export async function getFullProfile(userId: string) {
   return getCandidateByUserId(userId);
 }
 
+function slugifySkill(value: string): string {
+  const base = value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\+/g, 'plus')
+    .replace(/#/g, 'sharp')
+    .replace(/[^a-z0-9.-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return base || `competence-${Date.now()}`;
+}
+
+export async function resolveOrCreateSkillIds(rawNames: unknown[]): Promise<string[]> {
+  const seen = new Set<string>();
+  const cleanedNames: string[] = [];
+
+  for (const raw of rawNames) {
+    const clean = String(raw ?? '')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .slice(0, 60);
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    cleanedNames.push(clean);
+  }
+
+  const ids: string[] = [];
+  for (const name of cleanedNames) {
+    const slug = slugifySkill(name);
+    const existing = await prisma.skill.findFirst({
+      where: {
+        OR: [{ slug }, { name: { equals: name, mode: 'insensitive' } }],
+      },
+      select: { id: true },
+    });
+
+    if (existing) {
+      ids.push(existing.id);
+    } else {
+      const created = await prisma.skill.create({
+        data: { name, slug },
+        select: { id: true },
+      });
+      ids.push(created.id);
+    }
+  }
+
+  return Array.from(new Set(ids));
+}
+
 export async function updateProfile(userId: string, body: Record<string, unknown>) {
   const profile = await getCandidateByUserId(userId);
 
@@ -131,9 +183,12 @@ export async function updateProfile(userId: string, body: Record<string, unknown
     ? body.languages.map((l) => String(l).trim()).filter(Boolean)
     : profile.languages;
 
-  const skillIds = Array.isArray(body.skillIds)
-    ? body.skillIds.map((id) => String(id).trim()).filter(Boolean)
-    : undefined;
+  let resolvedSkillIds: string[] | undefined;
+  if (Array.isArray(body.skillNames)) {
+    resolvedSkillIds = await resolveOrCreateSkillIds(body.skillNames);
+  } else if (Array.isArray(body.skillIds)) {
+    resolvedSkillIds = body.skillIds.map((id) => String(id).trim()).filter(Boolean);
+  }
 
   return prisma.candidateProfile.update({
     where: { id: profile.id },
@@ -156,10 +211,10 @@ export async function updateProfile(userId: string, body: Record<string, unknown
         body.portfolioUrl !== undefined
           ? String(body.portfolioUrl).trim() || null
           : profile.portfolioUrl,
-      ...(skillIds !== undefined
+      ...(resolvedSkillIds !== undefined
         ? {
             skills: {
-              set: skillIds.map((id) => ({ id })),
+              set: resolvedSkillIds.map((id) => ({ id })),
             },
           }
         : {}),
@@ -255,9 +310,29 @@ export async function saveUploadedCv(
   }
 
   const profile = await getCandidateByUserId(userId);
+  const pdfBuffer = file.buffer ?? fs.readFileSync(file.path);
 
-  // Si un ancien CV existait déjà sur disque, on le supprime proprement lors du remplacement
-  if (profile.cvUrl) {
+  // Stockage permanent du binaire PDF dans PostgreSQL (Supabase) pour persister au-delà du /tmp serverless
+  await prisma.candidateCvFile.upsert({
+    where: { candidateId: profile.id },
+    create: {
+      candidateId: profile.id,
+      fileName: file.originalname,
+      mimeType: 'application/pdf',
+      data: new Uint8Array(pdfBuffer),
+    },
+    update: {
+      fileName: file.originalname,
+      mimeType: 'application/pdf',
+      data: new Uint8Array(pdfBuffer),
+    },
+  });
+
+  // Nettoyage des fichiers temporaires locaux éventuels
+  if (file.path && fs.existsSync(file.path)) {
+    fs.unlinkSync(file.path);
+  }
+  if (profile.cvUrl && !profile.cvUrl.startsWith('db:')) {
     const previousFilename = path.basename(profile.cvUrl);
     const previousPath = path.join(CV_UPLOAD_DIR, previousFilename);
     if (fs.existsSync(previousPath)) {
@@ -268,7 +343,7 @@ export async function saveUploadedCv(
   const updated = await prisma.candidateProfile.update({
     where: { id: profile.id },
     data: {
-      cvUrl: file.filename,
+      cvUrl: `db:${file.filename}`,
       cvFileName: file.originalname,
     },
   });
@@ -286,7 +361,7 @@ export async function saveUploadedCv(
 export async function resolveProtectedCvFile(
   requester: AuthenticatedUser,
   candidateId: string
-): Promise<{ absolutePath: string; originalName: string }> {
+): Promise<{ buffer?: Buffer; absolutePath?: string; originalName: string }> {
   const candidate = await prisma.candidateProfile.findUnique({
     where: { id: candidateId },
   });
@@ -320,7 +395,18 @@ export async function resolveProtectedCvFile(
     throw new AppError("Vous n'êtes pas autorisé à accéder à ce fichier CV.", 403);
   }
 
-  const safeFilename = path.basename(candidate.cvUrl);
+  // Lecture prioritaire depuis PostgreSQL (Supabase)
+  const storedCv = await prisma.candidateCvFile.findUnique({
+    where: { candidateId: candidate.id },
+  });
+  if (storedCv) {
+    return {
+      buffer: Buffer.from(storedCv.data),
+      originalName: storedCv.fileName || candidate.cvFileName || 'CV-Candidat.pdf',
+    };
+  }
+
+  const safeFilename = path.basename(candidate.cvUrl.replace(/^db:/, ''));
   const absolutePath = path.join(CV_UPLOAD_DIR, safeFilename);
 
   if (!fs.existsSync(absolutePath)) {

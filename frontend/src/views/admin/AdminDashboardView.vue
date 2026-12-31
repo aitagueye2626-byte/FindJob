@@ -22,9 +22,9 @@ const jobChartItems = computed<ChartBarItem[]>(() => {
   const c = adminStore.dashboard?.jobCounts;
   if (!c) return [];
   return [
-    { label: 'Publiées', value: c.PUBLISHED, colorClass: 'bg-status-accepted' },
-    { label: 'En attente de validation', value: c.PENDING, colorClass: 'bg-status-pending' },
-    { label: 'En pause', value: c.PAUSED, colorClass: 'bg-slate-400' },
+    { label: 'Publiées', value: c.PUBLISHED, colorClass: 'bg-slate-900' },
+    { label: 'En attente de validation', value: c.PENDING, colorClass: 'bg-slate-500' },
+    { label: 'En pause', value: c.PAUSED, colorClass: 'bg-slate-300' },
     { label: 'Refusées', value: c.REJECTED, colorClass: 'bg-status-rejected' },
   ];
 });
@@ -33,11 +33,11 @@ const appChartItems = computed<ChartBarItem[]>(() => {
   const c = adminStore.dashboard?.applicationCounts;
   if (!c) return [];
   return [
-    { label: 'En attente', value: c.PENDING + c.REVIEWING, colorClass: 'bg-status-pending' },
+    { label: 'En attente', value: c.PENDING + c.REVIEWING, colorClass: 'bg-slate-400' },
     {
       label: 'Présélection / Entretien',
       value: c.SHORTLISTED + c.INTERVIEW,
-      colorClass: 'bg-brand-sky',
+      colorClass: 'bg-slate-700',
     },
     { label: 'Acceptées', value: c.ACCEPTED, colorClass: 'bg-status-accepted' },
     { label: 'Refusées', value: c.REJECTED, colorClass: 'bg-status-rejected' },
@@ -52,10 +52,10 @@ onMounted(async () => {
 <template>
   <div class="space-y-8">
     <div>
-      <span class="text-xs font-bold uppercase tracking-wider text-brand-sky">
+      <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
         Supervision Globale
       </span>
-      <h1 class="text-2xl sm:text-3xl font-bold text-brand-navy mt-1">
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
         Dashboard Superviseur Administrateur
       </h1>
       <p class="text-sm text-slate-500 mt-1">
@@ -63,21 +63,21 @@ onMounted(async () => {
       </p>
     </div>
 
-    <div class="rounded-2xl bg-sky-50 border border-sky-200 px-5 py-3.5 text-xs text-slate-700 leading-relaxed">
-      <strong class="text-brand-navy">Périmètre Superviseur :</strong> l'administrateur supervise le bon fonctionnement de la plateforme, vérifie les entreprises et traite les signalements. Les demandes de candidature et les CV restent strictement confidentiels entre chaque candidat et la société auprès de laquelle il postule, qui est seule décisionnaire pour valider ou refuser une candidature.
+    <div class="rounded-2xl bg-white border border-slate-200 px-5 py-3.5 text-xs text-slate-700 leading-relaxed">
+      <strong class="text-slate-900">Périmètre Superviseur :</strong> l'administrateur supervise le bon fonctionnement de la plateforme, vérifie les entreprises et traite les signalements. Les demandes de candidature et les CV restent strictement confidentiels entre chaque candidat et la société auprès de laquelle il postule, qui est seule décisionnaire pour valider ou refuser une candidature.
     </div>
 
-    <!-- KPIs Globaux -->
+    <!-- KPIs Globaux sobres -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       <RouterLink
         to="/admin/utilisateurs"
-        class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-sky-200 transition flex items-center gap-4"
+        class="bg-white rounded-2xl border border-slate-200 p-5 hover:border-slate-400 transition flex items-center gap-4"
       >
-        <div class="w-11 h-11 rounded-xl bg-sky-50 text-brand-sky flex items-center justify-center">
-          <Users class="w-5 h-5" />
+        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+          <Users class="w-4.5 h-4.5" />
         </div>
         <div>
-          <p class="text-2xl font-extrabold text-brand-navy">
+          <p class="text-2xl font-bold text-slate-900">
             {{ adminStore.dashboard?.kpis.totalCandidates ?? 0 }}
           </p>
           <p class="text-xs font-medium text-slate-500">Candidats inscrits</p>
@@ -86,13 +86,13 @@ onMounted(async () => {
 
       <RouterLink
         to="/admin/utilisateurs"
-        class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-sky-200 transition flex items-center gap-4"
+        class="bg-white rounded-2xl border border-slate-200 p-5 hover:border-slate-400 transition flex items-center gap-4"
       >
-        <div class="w-11 h-11 rounded-xl bg-sky-50 text-brand-sky flex items-center justify-center">
-          <UserCheck class="w-5 h-5" />
+        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+          <UserCheck class="w-4.5 h-4.5" />
         </div>
         <div>
-          <p class="text-2xl font-extrabold text-brand-navy">
+          <p class="text-2xl font-bold text-slate-900">
             {{ adminStore.dashboard?.kpis.totalRecruiters ?? 0 }}
           </p>
           <p class="text-xs font-medium text-slate-500">Recruteurs inscrits</p>
@@ -101,13 +101,13 @@ onMounted(async () => {
 
       <RouterLink
         to="/admin/entreprises"
-        class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-sky-200 transition flex items-center gap-4"
+        class="bg-white rounded-2xl border border-slate-200 p-5 hover:border-slate-400 transition flex items-center gap-4"
       >
-        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-status-accepted flex items-center justify-center">
-          <Building2 class="w-5 h-5" />
+        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+          <Building2 class="w-4.5 h-4.5" />
         </div>
         <div>
-          <p class="text-2xl font-extrabold text-brand-navy">
+          <p class="text-2xl font-bold text-slate-900">
             {{ adminStore.dashboard?.kpis.totalCompanies ?? 0 }}
           </p>
           <p class="text-xs font-medium text-slate-500">
@@ -118,13 +118,13 @@ onMounted(async () => {
 
       <RouterLink
         to="/admin/offres"
-        class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-sky-200 transition flex items-center gap-4"
+        class="bg-white rounded-2xl border border-slate-200 p-5 hover:border-slate-400 transition flex items-center gap-4"
       >
-        <div class="w-11 h-11 rounded-xl bg-sky-50 text-brand-sky flex items-center justify-center">
-          <Briefcase class="w-5 h-5" />
+        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+          <Briefcase class="w-4.5 h-4.5" />
         </div>
         <div>
-          <p class="text-2xl font-extrabold text-brand-navy">
+          <p class="text-2xl font-bold text-slate-900">
             {{ adminStore.dashboard?.kpis.publishedJobs ?? 0 }}
           </p>
           <p class="text-xs font-medium text-slate-500">
@@ -135,13 +135,13 @@ onMounted(async () => {
 
       <RouterLink
         to="/admin/rapports"
-        class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-sky-200 transition flex items-center gap-4"
+        class="bg-white rounded-2xl border border-slate-200 p-5 hover:border-slate-400 transition flex items-center gap-4"
       >
-        <div class="w-11 h-11 rounded-xl bg-amber-50 text-status-pending flex items-center justify-center">
-          <Send class="w-5 h-5" />
+        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+          <Send class="w-4.5 h-4.5" />
         </div>
         <div>
-          <p class="text-2xl font-extrabold text-brand-navy">
+          <p class="text-2xl font-bold text-slate-900">
             {{ adminStore.dashboard?.kpis.totalApplications ?? 0 }}
           </p>
           <p class="text-xs font-medium text-slate-500">
@@ -152,13 +152,13 @@ onMounted(async () => {
 
       <RouterLink
         to="/admin/signalements"
-        class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-red-200 transition flex items-center gap-4"
+        class="bg-white rounded-2xl border border-slate-200 p-5 hover:border-slate-400 transition flex items-center gap-4"
       >
-        <div class="w-11 h-11 rounded-xl bg-red-50 text-status-rejected flex items-center justify-center">
-          <Flag class="w-5 h-5" />
+        <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+          <Flag class="w-4.5 h-4.5" />
         </div>
         <div>
-          <p class="text-2xl font-extrabold text-status-rejected">
+          <p class="text-2xl font-bold text-slate-900">
             {{ adminStore.dashboard?.kpis.openReports ?? 0 }}
           </p>
           <p class="text-xs font-medium text-slate-500">Signalements ouverts</p>
@@ -176,10 +176,10 @@ onMounted(async () => {
     </div>
 
     <!-- Activités récentes (AuditLog) -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+    <section class="bg-white rounded-2xl border border-slate-200 p-6">
       <div class="flex items-center gap-2 mb-4">
-        <History class="w-5 h-5 text-brand-sky" />
-        <h2 class="text-base font-bold text-brand-navy">
+        <History class="w-5 h-5 text-slate-600" />
+        <h2 class="text-base font-bold text-slate-900">
           Activités administratives récentes (Journal d'audit)
         </h2>
       </div>
@@ -191,7 +191,7 @@ onMounted(async () => {
           class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
         >
           <div class="flex flex-wrap items-center gap-2">
-            <span class="rounded bg-slate-100 px-2 py-0.5 font-mono font-semibold text-brand-navy">
+            <span class="rounded bg-slate-100 px-2 py-0.5 font-semibold text-slate-800">
               {{ log.action }}
             </span>
             <span class="text-slate-600">

@@ -1,19 +1,29 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
-import { Plus, Trash2, Save } from 'lucide-vue-next';
+import {
+  Plus,
+  Trash2,
+  Save,
+  X,
+  FileText,
+  Upload,
+  Eye,
+  Download,
+  CheckCircle2,
+} from 'lucide-vue-next';
 import { useCandidateStore } from '@/stores/candidateStore';
 import { useNotificationStore } from '@/stores/notificationStore';
 import { useAuthStore } from '@/stores/authStore';
-import { fetchReferentialsRequest } from '@/services/authService';
+import { openProtectedCvPdf } from '@/services/candidateService';
 import { extractApiError } from '@/services/api';
 import { formatDateFr } from '@/utils/formatters';
-import type { Skill } from '@/types/user';
 
 const candidateStore = useCandidateStore();
 const notificationStore = useNotificationStore();
 const authStore = useAuthStore();
 
-const availableSkills = ref<Skill[]>([]);
+const newSkillInput = ref('');
+const selectedCvFile = ref<File | null>(null);
 
 const form = reactive({
   firstName: '',
@@ -27,7 +37,7 @@ const form = reactive({
   linkedinUrl: '',
   githubUrl: '',
   portfolioUrl: '',
-  skillIds: [] as string[],
+  skillNames: [] as string[],
 });
 
 const expForm = reactive({
@@ -63,18 +73,32 @@ function populateForm(): void {
   form.linkedinUrl = p.linkedinUrl || '';
   form.githubUrl = p.githubUrl || '';
   form.portfolioUrl = p.portfolioUrl || '';
-  form.skillIds = p.skills.map((s) => s.id);
+  form.skillNames = p.skills.map((s) => s.name);
 }
 
-function toggleSkill(skillId: string): void {
-  if (form.skillIds.includes(skillId)) {
-    form.skillIds = form.skillIds.filter((id) => id !== skillId);
-  } else {
-    form.skillIds.push(skillId);
+function addTypedSkills(): void {
+  const parts = newSkillInput.value
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  for (const part of parts) {
+    const exists = form.skillNames.some((s) => s.toLowerCase() === part.toLowerCase());
+    if (!exists) {
+      form.skillNames.push(part);
+    }
   }
+  newSkillInput.value = '';
+}
+
+function removeTypedSkill(index: number): void {
+  form.skillNames.splice(index, 1);
 }
 
 async function handleSaveProfile(): Promise<void> {
+  if (newSkillInput.value.trim()) {
+    addTypedSkills();
+  }
   try {
     const languages = form.languagesInput
       .split(',')
@@ -93,16 +117,64 @@ async function handleSaveProfile(): Promise<void> {
       linkedinUrl: form.linkedinUrl,
       githubUrl: form.githubUrl,
       portfolioUrl: form.portfolioUrl,
-      skillIds: form.skillIds,
+      skillNames: form.skillNames,
     });
 
     if (authStore.user && candidateStore.profile) {
       authStore.user.candidateProfile = candidateStore.profile;
     }
 
-    notificationStore.success('Votre profil professionnel a été enregistré.');
+    populateForm();
+    notificationStore.success('Votre profil professionnel a été enregistré en base de données.');
   } catch (error) {
     notificationStore.error(extractApiError(error));
+  }
+}
+
+function handleCvFileChange(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0] ?? null;
+
+  if (!file) {
+    selectedCvFile.value = null;
+    return;
+  }
+
+  if (file.type !== 'application/pdf' || !file.name.toLowerCase().endsWith('.pdf')) {
+    notificationStore.error('Veuillez choisir uniquement un fichier au format PDF (.pdf).');
+    input.value = '';
+    selectedCvFile.value = null;
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    notificationStore.error('La taille maximale autorisée pour le CV est de 5 Mo.');
+    input.value = '';
+    selectedCvFile.value = null;
+    return;
+  }
+
+  selectedCvFile.value = file;
+}
+
+async function handleUploadCv(): Promise<void> {
+  if (!selectedCvFile.value) return;
+  try {
+    await candidateStore.uploadCv(selectedCvFile.value);
+    selectedCvFile.value = null;
+    notificationStore.success('Votre CV PDF a été enregistré avec succès.');
+  } catch (error) {
+    notificationStore.error(extractApiError(error));
+  }
+}
+
+async function handleOpenCv(download: boolean): Promise<void> {
+  const p = candidateStore.profile;
+  if (!p) return;
+  try {
+    await openProtectedCvPdf(p.id, p.cvFileName || 'Mon-CV.pdf', download);
+  } catch (error) {
+    notificationStore.error(extractApiError(error, 'Impossible de lire le fichier CV.'));
   }
 }
 
@@ -144,8 +216,7 @@ async function handleAddEducation(): Promise<void> {
 }
 
 onMounted(async () => {
-  const [refs] = await Promise.all([fetchReferentialsRequest(), candidateStore.loadProfile()]);
-  availableSkills.value = refs.skills;
+  await candidateStore.loadProfile();
   populateForm();
 });
 </script>
@@ -153,22 +224,21 @@ onMounted(async () => {
 <template>
   <div class="space-y-8">
     <div>
-      <span class="text-xs font-bold uppercase tracking-wider text-brand-sky">
+      <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
         Mon dossier candidat
       </span>
-      <h1 class="text-2xl sm:text-3xl font-bold text-brand-navy mt-1">Profil professionnel</h1>
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Profil professionnel</h1>
       <p class="text-sm text-slate-500 mt-1">
-        Complétez vos informations, compétences, expériences et formations visibles par les
-        recruteurs.
+        Gérez vos informations, saisissez vos compétences et importez votre CV PDF au même endroit.
       </p>
     </div>
 
-    <!-- 1. Informations générales & Compétences -->
+    <!-- 1. Informations personnelles & saisie libre des compétences -->
     <form
-      class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6"
+      class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-6"
       @submit.prevent="handleSaveProfile"
     >
-      <h2 class="text-lg font-bold text-brand-navy">1. Informations personnelles &amp; Liens</h2>
+      <h2 class="text-lg font-bold text-slate-900">1. Informations personnelles &amp; Compétences</h2>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
@@ -177,7 +247,7 @@ onMounted(async () => {
             v-model="form.firstName"
             type="text"
             required
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-600 focus:outline-none"
           />
         </div>
         <div>
@@ -186,7 +256,7 @@ onMounted(async () => {
             v-model="form.lastName"
             type="text"
             required
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-600 focus:outline-none"
           />
         </div>
 
@@ -196,7 +266,7 @@ onMounted(async () => {
             v-model="form.phone"
             type="tel"
             placeholder="+221 77 000 00 00"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-600 focus:outline-none"
           />
         </div>
         <div>
@@ -205,7 +275,7 @@ onMounted(async () => {
             v-model="form.city"
             type="text"
             placeholder="Dakar"
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-600 focus:outline-none"
           />
         </div>
 
@@ -215,7 +285,7 @@ onMounted(async () => {
             v-model="form.address"
             type="text"
             placeholder="Quartier, Rue..."
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-600 focus:outline-none"
           />
         </div>
         <div>
@@ -226,7 +296,7 @@ onMounted(async () => {
             v-model="form.photoUrl"
             type="url"
             placeholder="https://..."
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-600 focus:outline-none"
           />
         </div>
       </div>
@@ -238,8 +308,8 @@ onMounted(async () => {
         <textarea
           v-model="form.bio"
           rows="4"
-          placeholder="Présentez votre parcours, vos spécialités et ce que vous recherchez..."
-          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-sky focus:outline-none"
+          placeholder="Présentez votre parcours, vos spécialités et le poste recherché..."
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-600 focus:outline-none"
         />
       </div>
 
@@ -251,7 +321,7 @@ onMounted(async () => {
           v-model="form.languagesInput"
           type="text"
           placeholder="Français, Wolof, Anglais"
-          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-brand-sky focus:outline-none"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-slate-600 focus:outline-none"
         />
       </div>
 
@@ -262,7 +332,7 @@ onMounted(async () => {
             v-model="form.linkedinUrl"
             type="url"
             placeholder="https://linkedin.com/in/..."
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-slate-600 focus:outline-none"
           />
         </div>
         <div>
@@ -271,7 +341,7 @@ onMounted(async () => {
             v-model="form.githubUrl"
             type="url"
             placeholder="https://github.com/..."
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-slate-600 focus:outline-none"
           />
         </div>
         <div>
@@ -280,39 +350,67 @@ onMounted(async () => {
             v-model="form.portfolioUrl"
             type="url"
             placeholder="https://..."
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-sky focus:outline-none"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-slate-600 focus:outline-none"
           />
         </div>
       </div>
 
-      <!-- Sélection des compétences -->
-      <div class="pt-4 border-t border-slate-100">
-        <label class="block text-sm font-bold text-brand-navy mb-2">
-          Compétences ({{ form.skillIds.length }} sélectionnée(s))
-        </label>
-        <div class="flex flex-wrap gap-2">
+      <!-- Saisie libre des compétences par le candidat -->
+      <div class="pt-4 border-t border-slate-100 space-y-3">
+        <div>
+          <label class="block text-sm font-bold text-slate-900">
+            Mes compétences ({{ form.skillNames.length }})
+          </label>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Saisissez librement vos compétences (appuyez sur Entrée ou cliquez sur Ajouter).
+          </p>
+        </div>
+
+        <div class="flex gap-2">
+          <input
+            v-model="newSkillInput"
+            type="text"
+            placeholder="Ex : Vue.js, Comptabilité, Gestion de projet, Python..."
+            class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-slate-600 focus:outline-none"
+            @keydown.enter.prevent="addTypedSkills"
+          />
           <button
-            v-for="skill in availableSkills"
-            :key="skill.id"
             type="button"
-            class="rounded-full px-3 py-1 text-xs font-semibold border transition cursor-pointer"
-            :class="
-              form.skillIds.includes(skill.id)
-                ? 'bg-brand-navy text-white border-brand-navy'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-brand-sky'
-            "
-            @click="toggleSkill(skill.id)"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200 cursor-pointer"
+            @click="addTypedSkills"
           >
-            {{ skill.name }}
+            <Plus class="w-4 h-4" />
+            <span>Ajouter</span>
           </button>
         </div>
+
+        <div v-if="form.skillNames.length > 0" class="flex flex-wrap gap-2">
+          <span
+            v-for="(skillName, idx) in form.skillNames"
+            :key="skillName"
+            class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 text-white px-3 py-1 text-xs font-medium"
+          >
+            <span>{{ skillName }}</span>
+            <button
+              type="button"
+              class="text-slate-300 hover:text-white cursor-pointer"
+              :aria-label="`Retirer ${skillName}`"
+              @click="removeTypedSkill(idx)"
+            >
+              <X class="w-3.5 h-3.5" />
+            </button>
+          </span>
+        </div>
+        <p v-else class="text-xs text-slate-400">
+          Aucune compétence ajoutée pour le moment.
+        </p>
       </div>
 
       <div class="flex justify-end">
         <button
           type="submit"
           :disabled="candidateStore.saving"
-          class="inline-flex items-center gap-2 rounded-xl bg-brand-navy px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-navy-light transition disabled:opacity-60 cursor-pointer"
+          class="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition disabled:opacity-60 cursor-pointer"
         >
           <Save class="w-4 h-4" />
           <span>{{ candidateStore.saving ? 'Enregistrement...' : 'Enregistrer mon profil' }}</span>
@@ -320,9 +418,96 @@ onMounted(async () => {
       </div>
     </form>
 
-    <!-- 2. Expériences professionnelles -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
-      <h2 class="text-lg font-bold text-brand-navy">2. Expériences professionnelles</h2>
+    <!-- 2. Gestion du CV PDF directement intégrée au Profil professionnel -->
+    <section
+      id="mon-cv"
+      class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-5"
+    >
+      <div class="flex items-center gap-2.5">
+        <FileText class="w-5 h-5 text-slate-700" />
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">2. Mon CV (PDF)</h2>
+          <p class="text-xs text-slate-500">
+            Votre CV est transmis uniquement aux entreprises auprès desquelles vous postulez.
+          </p>
+        </div>
+      </div>
+
+      <div
+        v-if="candidateStore.profile?.cvUrl"
+        class="rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
+        <div class="flex items-center gap-3">
+          <CheckCircle2 class="w-5 h-5 text-status-accepted shrink-0" />
+          <div>
+            <p class="text-xs font-medium text-slate-500">CV enregistré sur votre profil</p>
+            <p class="text-sm font-bold text-slate-900">
+              {{ candidateStore.profile.cvFileName || 'CV.pdf' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer"
+            @click="handleOpenCv(false)"
+          >
+            <Eye class="w-3.5 h-3.5" />
+            <span>Consulter</span>
+          </button>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+            @click="handleOpenCv(true)"
+          >
+            <Download class="w-3.5 h-3.5" />
+            <span>Télécharger</span>
+          </button>
+        </div>
+      </div>
+
+      <form class="space-y-4" @submit.prevent="handleUploadCv">
+        <label
+          class="block border border-dashed border-slate-300 hover:border-slate-500 rounded-xl p-6 text-center cursor-pointer transition bg-slate-50/60"
+        >
+          <Upload class="w-6 h-6 text-slate-500 mx-auto mb-2" />
+          <p class="text-sm font-semibold text-slate-800">
+            {{
+              selectedCvFile
+                ? selectedCvFile.name
+                : candidateStore.profile?.cvUrl
+                  ? 'Cliquez ici pour remplacer votre CV PDF'
+                  : 'Cliquez ici pour sélectionner votre CV au format PDF'
+            }}
+          </p>
+          <p class="text-xs text-slate-500 mt-1">Format PDF uniquement · Taille maximale : 5 Mo</p>
+          <input
+            type="file"
+            accept="application/pdf,.pdf"
+            class="hidden"
+            @change="handleCvFileChange"
+          />
+        </label>
+
+        <div v-if="selectedCvFile" class="flex justify-end">
+          <button
+            type="submit"
+            :disabled="candidateStore.saving"
+            class="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition disabled:opacity-50 cursor-pointer"
+          >
+            <Upload class="w-3.5 h-3.5" />
+            <span>
+              {{ candidateStore.saving ? 'Envoi en cours...' : 'Enregistrer ce CV PDF' }}
+            </span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. Expériences professionnelles -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-5">
+      <h2 class="text-lg font-bold text-slate-900">3. Expériences professionnelles</h2>
 
       <div v-if="candidateStore.profile?.experiences.length" class="space-y-3">
         <div
@@ -331,13 +516,13 @@ onMounted(async () => {
           class="rounded-xl border border-slate-200 p-4 flex items-start justify-between gap-4"
         >
           <div>
-            <p class="font-bold text-brand-navy">{{ exp.title }}</p>
-            <p class="text-xs font-medium text-brand-sky">
+            <p class="font-bold text-slate-900">{{ exp.title }}</p>
+            <p class="text-xs font-medium text-slate-600">
               {{ exp.companyName }}
               <span v-if="exp.location">· {{ exp.location }}</span>
             </p>
             <p class="text-xs text-slate-500 mt-0.5">
-              {{ formatDateFr(exp.startDate) }} —
+              {{ formatDateFr(exp.startDate) }} -
               {{ exp.isCurrent ? 'Poste actuel' : formatDateFr(exp.endDate) }}
             </p>
             <p v-if="exp.description" class="text-xs text-slate-600 mt-2">
@@ -377,7 +562,7 @@ onMounted(async () => {
           <input
             v-model="expForm.location"
             type="text"
-            placeholder="Ville (ex: Dakar)"
+            placeholder="Ville (ex : Dakar)"
             class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
           />
         </div>
@@ -413,7 +598,7 @@ onMounted(async () => {
         />
         <button
           type="submit"
-          class="inline-flex items-center gap-1.5 rounded-xl bg-brand-sky px-4 py-2 text-xs font-semibold text-white hover:bg-sky-500 cursor-pointer"
+          class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
         >
           <Plus class="w-4 h-4" />
           <span>Ajouter cette expérience</span>
@@ -421,9 +606,9 @@ onMounted(async () => {
       </form>
     </section>
 
-    <!-- 3. Formations -->
-    <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
-      <h2 class="text-lg font-bold text-brand-navy">3. Diplômes &amp; Formations</h2>
+    <!-- 4. Formations -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-5">
+      <h2 class="text-lg font-bold text-slate-900">4. Diplômes &amp; Formations</h2>
 
       <div v-if="candidateStore.profile?.educations.length" class="space-y-3">
         <div
@@ -432,13 +617,13 @@ onMounted(async () => {
           class="rounded-xl border border-slate-200 p-4 flex items-start justify-between gap-4"
         >
           <div>
-            <p class="font-bold text-brand-navy">{{ edu.degree }}</p>
-            <p class="text-xs font-medium text-brand-sky">
+            <p class="font-bold text-slate-900">{{ edu.degree }}</p>
+            <p class="text-xs font-medium text-slate-600">
               {{ edu.school }}
               <span v-if="edu.fieldOfStudy">· {{ edu.fieldOfStudy }}</span>
             </p>
             <p class="text-xs text-slate-500 mt-0.5">
-              {{ formatDateFr(edu.startDate) }} — {{ formatDateFr(edu.endDate) }}
+              {{ formatDateFr(edu.startDate) }} - {{ formatDateFr(edu.endDate) }}
             </p>
           </div>
           <button
@@ -499,7 +684,7 @@ onMounted(async () => {
         </div>
         <button
           type="submit"
-          class="inline-flex items-center gap-1.5 rounded-xl bg-brand-sky px-4 py-2 text-xs font-semibold text-white hover:bg-sky-500 cursor-pointer"
+          class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
         >
           <Plus class="w-4 h-4" />
           <span>Ajouter cette formation</span>

@@ -16,7 +16,6 @@ const settingsForm = reactive({
 
 const newSector = ref('');
 const newCategory = ref('');
-const newSkill = ref('');
 
 function syncForm(): void {
   for (const item of adminStore.settingsData?.settings ?? []) {
@@ -35,27 +34,21 @@ async function handleSaveSettings(): Promise<void> {
   }
 }
 
-async function handleAdd(kind: 'sector' | 'category' | 'skill'): Promise<void> {
-  const value =
-    kind === 'sector'
-      ? newSector.value
-      : kind === 'category'
-        ? newCategory.value
-        : newSkill.value;
+async function handleAdd(kind: 'sector' | 'category'): Promise<void> {
+  const value = kind === 'sector' ? newSector.value : newCategory.value;
 
   if (!value.trim()) return;
   try {
     await adminStore.addReferential(kind, value.trim());
     if (kind === 'sector') newSector.value = '';
     if (kind === 'category') newCategory.value = '';
-    if (kind === 'skill') newSkill.value = '';
     notificationStore.success('Élément ajouté.');
   } catch (error) {
     notificationStore.error(extractApiError(error));
   }
 }
 
-async function handleRemove(kind: 'sector' | 'category' | 'skill', id: string): Promise<void> {
+async function handleRemove(kind: 'sector' | 'category', id: string): Promise<void> {
   try {
     await adminStore.removeReferential(kind, id);
     notificationStore.success('Élément supprimé.');
@@ -73,24 +66,24 @@ onMounted(async () => {
 <template>
   <div class="space-y-8">
     <div>
-      <span class="text-xs font-bold uppercase tracking-wider text-brand-sky">
+      <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
         Configuration Globale
       </span>
-      <h1 class="text-2xl sm:text-3xl font-bold text-brand-navy mt-1">
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
         Paramètres de la plateforme
       </h1>
       <p class="text-sm text-slate-500 mt-1">
-        Configurez les règles générales et administrez les secteurs, catégories d'emploi et
-        compétences.
+        Configurez les règles générales et administrez les secteurs et catégories d'emploi (les
+        compétences sont saisies directement par les candidats et les recruteurs).
       </p>
     </div>
 
     <!-- 1. Paramètres généraux -->
     <form
-      class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4"
+      class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4"
       @submit.prevent="handleSaveSettings"
     >
-      <h2 class="text-base font-bold text-brand-navy">1. Paramètres généraux</h2>
+      <h2 class="text-base font-bold text-slate-900">1. Paramètres généraux</h2>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
@@ -137,7 +130,7 @@ onMounted(async () => {
       <div class="flex justify-end">
         <button
           type="submit"
-          class="inline-flex items-center gap-2 rounded-xl bg-brand-navy px-5 py-2 text-xs font-semibold text-white hover:bg-brand-navy-light cursor-pointer"
+          class="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
         >
           <Save class="w-4 h-4" />
           <span>Enregistrer les paramètres</span>
@@ -145,11 +138,11 @@ onMounted(async () => {
       </div>
     </form>
 
-    <!-- 2. Secteurs, Catégories et Compétences -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- 2. Secteurs et Catégories -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Secteurs -->
-      <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-        <h2 class="text-base font-bold text-brand-navy">
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <h2 class="text-base font-bold text-slate-900">
           Secteurs d'activité ({{ adminStore.settingsData?.sectors.length ?? 0 }})
         </h2>
         <form class="flex gap-2" @submit.prevent="handleAdd('sector')">
@@ -161,7 +154,7 @@ onMounted(async () => {
           />
           <button
             type="submit"
-            class="rounded-xl bg-brand-sky px-3 py-1.5 text-white cursor-pointer"
+            class="rounded-xl bg-slate-900 px-3 py-1.5 text-white cursor-pointer"
           >
             <Plus class="w-4 h-4" />
           </button>
@@ -185,8 +178,8 @@ onMounted(async () => {
       </section>
 
       <!-- Catégories d'emploi -->
-      <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-        <h2 class="text-base font-bold text-brand-navy">
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+        <h2 class="text-base font-bold text-slate-900">
           Catégories d'emploi ({{ adminStore.settingsData?.categories.length ?? 0 }})
         </h2>
         <form class="flex gap-2" @submit.prevent="handleAdd('category')">
@@ -198,7 +191,7 @@ onMounted(async () => {
           />
           <button
             type="submit"
-            class="rounded-xl bg-brand-sky px-3 py-1.5 text-white cursor-pointer"
+            class="rounded-xl bg-slate-900 px-3 py-1.5 text-white cursor-pointer"
           >
             <Plus class="w-4 h-4" />
           </button>
@@ -214,43 +207,6 @@ onMounted(async () => {
               type="button"
               class="text-slate-400 hover:text-red-600 cursor-pointer"
               @click="handleRemove('category', item.id)"
-            >
-              <Trash2 class="w-3.5 h-3.5" />
-            </button>
-          </li>
-        </ul>
-      </section>
-
-      <!-- Compétences -->
-      <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-        <h2 class="text-base font-bold text-brand-navy">
-          Compétences ({{ adminStore.settingsData?.skills.length ?? 0 }})
-        </h2>
-        <form class="flex gap-2" @submit.prevent="handleAdd('skill')">
-          <input
-            v-model="newSkill"
-            type="text"
-            placeholder="Nouvelle compétence..."
-            class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs"
-          />
-          <button
-            type="submit"
-            class="rounded-xl bg-brand-sky px-3 py-1.5 text-white cursor-pointer"
-          >
-            <Plus class="w-4 h-4" />
-          </button>
-        </form>
-        <ul class="divide-y divide-slate-100 max-h-64 overflow-y-auto text-xs">
-          <li
-            v-for="item in adminStore.settingsData?.skills ?? []"
-            :key="item.id"
-            class="py-2 flex items-center justify-between gap-2"
-          >
-            <span class="font-medium text-slate-700">{{ item.name }}</span>
-            <button
-              type="button"
-              class="text-slate-400 hover:text-red-600 cursor-pointer"
-              @click="handleRemove('skill', item.id)"
             >
               <Trash2 class="w-3.5 h-3.5" />
             </button>

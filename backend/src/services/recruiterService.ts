@@ -7,6 +7,7 @@ import {
 } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { AppError } from '../utils/AppError';
+import { resolveOrCreateSkillIds } from './candidateService';
 
 const VALID_CONTRACTS = Object.values(ContractType) as string[];
 const VALID_EXPERIENCES = Object.values(ExperienceLevel) as string[];
@@ -204,6 +205,7 @@ function validateJobPayload(body: Record<string, unknown>) {
   const skillIds = Array.isArray(body.skillIds)
     ? body.skillIds.map((id) => String(id).trim()).filter(Boolean)
     : [];
+  const skillNames = Array.isArray(body.skillNames) ? body.skillNames : null;
 
   if (title.length < 3) {
     throw new AppError("Le titre de l'offre doit contenir au moins 3 caractères.", 400);
@@ -240,6 +242,7 @@ function validateJobPayload(body: Record<string, unknown>) {
     currency: currency || 'FCFA',
     deadline,
     skillIds,
+    skillNames,
   };
 }
 
@@ -254,6 +257,10 @@ export async function createRecruiterJob(userId: string, body: Record<string, un
   }
 
   const parsed = validateJobPayload(body);
+  const finalSkillIds =
+    parsed.skillNames !== null
+      ? await resolveOrCreateSkillIds(parsed.skillNames)
+      : parsed.skillIds;
 
   // Règle métier validée : publication directe si l'entreprise est VERIFIED (et setting activé), sinon PENDING
   const autoPublishSetting = await prisma.platformSetting.findUnique({
@@ -282,10 +289,10 @@ export async function createRecruiterJob(userId: string, body: Record<string, un
       currency: parsed.currency,
       deadline: parsed.deadline,
       status: initialStatus,
-      ...(parsed.skillIds.length > 0
+      ...(finalSkillIds.length > 0
         ? {
             skills: {
-              connect: parsed.skillIds.map((id) => ({ id })),
+              connect: finalSkillIds.map((id) => ({ id })),
             },
           }
         : {}),
@@ -305,6 +312,10 @@ export async function updateRecruiterJob(
 ) {
   const existing = await getRecruiterJobById(userId, jobId);
   const parsed = validateJobPayload(body);
+  const finalSkillIds =
+    parsed.skillNames !== null
+      ? await resolveOrCreateSkillIds(parsed.skillNames)
+      : parsed.skillIds;
 
   // Si une offre refusée est corrigée par le recruteur, elle repasse en attente de validation Admin
   const nextStatus =
@@ -327,7 +338,7 @@ export async function updateRecruiterJob(
       status: nextStatus,
       rejectionReason: nextStatus === JobStatus.PENDING ? null : existing.rejectionReason,
       skills: {
-        set: parsed.skillIds.map((id) => ({ id })),
+        set: finalSkillIds.map((id) => ({ id })),
       },
     },
     include: {

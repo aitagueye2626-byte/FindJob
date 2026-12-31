@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { RouterLink, RouterView, useRouter } from 'vue-router';
 import { Briefcase, Menu, X, LogOut, LayoutDashboard } from 'lucide-vue-next';
+import NotificationBell from '@/components/common/NotificationBell.vue';
 import { useAuthStore } from '@/stores/authStore';
 import { useNotificationStore } from '@/stores/notificationStore';
 
@@ -12,6 +13,7 @@ const mobileMenuOpen = ref(false);
 
 async function handleLogout(): Promise<void> {
   await authStore.logout();
+  notificationStore.clearInbox();
   mobileMenuOpen.value = false;
   notificationStore.success('Vous êtes déconnecté.');
   await router.push('/');
@@ -19,40 +21,40 @@ async function handleLogout(): Promise<void> {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col bg-[#f6f8fb] text-slate-800">
-    <!-- Barre de navigation blanche, fine et lumineuse avec boutons en pilule -->
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-17 flex items-center justify-between">
+  <div class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
+    <!-- Barre de navigation sobre et épurée -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <!-- Logo -->
         <RouterLink to="/" class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-full bg-brand-navy flex items-center justify-center shadow-sm">
-            <Briefcase class="w-4.5 h-4.5 text-brand-sky-light" />
+          <div class="w-8 h-8 rounded-lg bg-brand-navy flex items-center justify-center">
+            <Briefcase class="w-4 h-4 text-white" />
           </div>
           <span class="font-display text-xl font-bold tracking-tight text-brand-navy">
-            Find<span class="text-brand-sky">Job</span>
+            FindJob
           </span>
         </RouterLink>
 
-        <!-- Navigation centrée en capsules douces -->
-        <nav class="hidden md:flex items-center gap-1.5 bg-slate-100/90 p-1 rounded-full text-sm font-medium text-slate-600">
+        <!-- Navigation centrée -->
+        <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-full text-sm font-medium text-slate-600">
           <RouterLink
             to="/"
-            exact-active-class="bg-white !text-brand-navy shadow-xs font-semibold"
-            class="px-4 py-1.5 rounded-full hover:text-brand-navy transition"
+            exact-active-class="bg-white !text-slate-900 shadow-xs font-semibold"
+            class="px-4 py-1.5 rounded-full hover:text-slate-900 transition"
           >
             Accueil
           </RouterLink>
           <RouterLink
             to="/offres"
-            active-class="bg-white !text-brand-navy shadow-xs font-semibold"
-            class="px-4 py-1.5 rounded-full hover:text-brand-navy transition"
+            active-class="bg-white !text-slate-900 shadow-xs font-semibold"
+            class="px-4 py-1.5 rounded-full hover:text-slate-900 transition"
           >
             Offres d'emploi
           </RouterLink>
           <RouterLink
             to="/entreprises"
-            active-class="bg-white !text-brand-navy shadow-xs font-semibold"
-            class="px-4 py-1.5 rounded-full hover:text-brand-navy transition"
+            active-class="bg-white !text-slate-900 shadow-xs font-semibold"
+            class="px-4 py-1.5 rounded-full hover:text-slate-900 transition"
           >
             Entreprises
           </RouterLink>
@@ -61,9 +63,10 @@ async function handleLogout(): Promise<void> {
         <!-- Actions Auth Desktop -->
         <div class="hidden md:flex items-center gap-2.5">
           <template v-if="authStore.isAuthenticated">
+            <NotificationBell />
             <RouterLink
               :to="authStore.dashboardRoute"
-              class="inline-flex items-center gap-2 rounded-full bg-brand-navy px-4.5 py-2 text-sm font-semibold text-white hover:bg-brand-navy-light transition"
+              class="inline-flex items-center gap-2 rounded-full bg-brand-navy px-4 py-2 text-sm font-semibold text-white hover:bg-brand-navy-light transition"
             >
               <LayoutDashboard class="w-4 h-4" />
               <span>Mon espace</span>
@@ -80,19 +83,19 @@ async function handleLogout(): Promise<void> {
           <template v-else>
             <RouterLink
               to="/connexion"
-              class="rounded-full px-4 py-2 text-sm font-semibold text-brand-navy hover:bg-slate-100 transition"
+              class="rounded-full px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition"
             >
               Connexion
             </RouterLink>
             <RouterLink
               to="/inscription/candidat"
-              class="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-brand-navy hover:border-brand-sky hover:text-brand-sky transition"
+              class="rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition"
             >
               Candidat
             </RouterLink>
             <RouterLink
               to="/inscription/recruteur"
-              class="rounded-full bg-brand-sky px-4.5 py-2 text-sm font-semibold text-white hover:bg-sky-500 shadow-sm transition"
+              class="rounded-full bg-brand-navy px-4.5 py-2 text-sm font-semibold text-white hover:bg-brand-navy-light transition"
             >
               Publier une offre
             </RouterLink>
@@ -165,14 +168,14 @@ async function handleLogout(): Promise<void> {
             </RouterLink>
             <RouterLink
               to="/inscription/candidat"
-              class="rounded-full bg-brand-navy px-4 py-2 text-center text-sm font-semibold text-white"
+              class="rounded-full border border-slate-300 px-4 py-2 text-center text-sm font-semibold text-slate-800"
               @click="mobileMenuOpen = false"
             >
               Inscription Candidat
             </RouterLink>
             <RouterLink
               to="/inscription/recruteur"
-              class="rounded-full bg-brand-sky px-4 py-2 text-center text-sm font-semibold text-white"
+              class="rounded-full bg-brand-navy px-4 py-2 text-center text-sm font-semibold text-white"
               @click="mobileMenuOpen = false"
             >
               Publier une offre (Recruteur)
@@ -187,12 +190,12 @@ async function handleLogout(): Promise<void> {
       <RouterView />
     </main>
 
-    <!-- Pied de page sobre et équilibré -->
-    <footer class="bg-brand-navy text-slate-300 mt-16">
+    <!-- Pied de page sobre -->
+    <footer class="bg-slate-900 text-slate-300 mt-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
         <div>
           <div class="flex items-center gap-2.5 text-white font-display font-bold text-lg mb-3">
-            <div class="w-8 h-8 rounded-full bg-brand-sky flex items-center justify-center">
+            <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
               <Briefcase class="w-4 h-4 text-white" />
             </div>
             <span>FindJob</span>

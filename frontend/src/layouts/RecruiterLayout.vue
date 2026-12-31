@@ -12,6 +12,7 @@ import {
   Menu,
   X,
 } from 'lucide-vue-next';
+import NotificationBell from '@/components/common/NotificationBell.vue';
 import { useAuthStore } from '@/stores/authStore';
 import { useNotificationStore } from '@/stores/notificationStore';
 
@@ -31,6 +32,7 @@ const navItems = [
 
 async function handleLogout(): Promise<void> {
   await authStore.logout();
+  notificationStore.clearInbox();
   notificationStore.success('Déconnexion réussie.');
   await router.push('/connexion');
 }
@@ -41,13 +43,16 @@ async function handleLogout(): Promise<void> {
     <!-- En-tête Mobile -->
     <div class="lg:hidden sticky top-0 z-30 bg-brand-navy text-white px-4 h-14 flex items-center justify-between">
       <RouterLink to="/" class="flex items-center gap-2 font-bold">
-        <Briefcase class="w-5 h-5 text-brand-sky-light" />
+        <Briefcase class="w-5 h-5 text-slate-300" />
         <span>FindJob · Recruteur</span>
       </RouterLink>
-      <button type="button" class="p-1.5" @click="sidebarOpen = !sidebarOpen">
-        <X v-if="sidebarOpen" class="w-6 h-6" />
-        <Menu v-else class="w-6 h-6" />
-      </button>
+      <div class="flex items-center gap-2">
+        <NotificationBell />
+        <button type="button" class="p-1.5" @click="sidebarOpen = !sidebarOpen">
+          <X v-if="sidebarOpen" class="w-6 h-6" />
+          <Menu v-else class="w-6 h-6" />
+        </button>
+      </div>
     </div>
 
     <!-- Sidebar Recruteur (fixe au scroll sur grand écran) -->
@@ -57,16 +62,14 @@ async function handleLogout(): Promise<void> {
     >
       <div>
         <div class="hidden lg:flex items-center gap-2.5 px-6 h-16 border-b border-slate-100">
-          <div class="w-8 h-8 rounded-full bg-brand-navy flex items-center justify-center">
-            <Briefcase class="w-4 h-4 text-brand-sky-light" />
+          <div class="w-8 h-8 rounded-lg bg-brand-navy flex items-center justify-center">
+            <Briefcase class="w-4 h-4 text-white" />
           </div>
           <div>
             <RouterLink to="/" class="font-display font-bold text-brand-navy text-lg leading-none">
-              Find<span class="text-brand-sky">Job</span>
+              FindJob
             </RouterLink>
-            <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-              Espace Entreprise
-            </p>
+            <p class="text-[11px] font-medium text-slate-400 mt-0.5">Espace Entreprise</p>
           </div>
         </div>
 
@@ -77,14 +80,7 @@ async function handleLogout(): Promise<void> {
           </p>
           <p class="text-xs text-slate-500 truncate">{{ authStore.displayName }}</p>
           <span
-            class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full"
-            :class="{
-              'bg-emerald-50 text-status-accepted': company?.verificationStatus === 'VERIFIED',
-              'bg-amber-50 text-status-pending': company?.verificationStatus === 'PENDING',
-              'bg-red-50 text-status-rejected':
-                company?.verificationStatus === 'REJECTED' ||
-                company?.verificationStatus === 'SUSPENDED',
-            }"
+            class="inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-700"
           >
             {{
               company?.verificationStatus === 'VERIFIED'
@@ -99,7 +95,7 @@ async function handleLogout(): Promise<void> {
         <div class="p-3">
           <RouterLink
             to="/recruteur/offres/nouvelle"
-            class="flex items-center justify-center gap-2 rounded-full bg-brand-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-navy-light transition"
+            class="flex items-center justify-center gap-2 rounded-lg bg-brand-navy px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-navy-light transition"
             @click="sidebarOpen = false"
           >
             <PlusCircle class="w-4 h-4" />
@@ -112,8 +108,8 @@ async function handleLogout(): Promise<void> {
             v-for="item in navItems"
             :key="item.to"
             :to="item.to"
-            class="flex items-center gap-3 rounded-md border-l-3 border-transparent px-3.5 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-brand-navy transition"
-            active-class="!border-brand-sky bg-sky-50/70 !text-brand-navy"
+            class="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-brand-navy transition"
+            active-class="bg-slate-900 !text-white hover:!bg-slate-800 hover:!text-white"
             @click="sidebarOpen = false"
           >
             <component :is="item.icon" class="w-4 h-4 shrink-0" />
@@ -125,7 +121,7 @@ async function handleLogout(): Promise<void> {
       <div class="p-3 border-t border-slate-100">
         <button
           type="button"
-          class="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 transition cursor-pointer"
+          class="w-full flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
           @click="handleLogout"
         >
           <LogOut class="w-4 h-4" />
@@ -136,6 +132,16 @@ async function handleLogout(): Promise<void> {
 
     <!-- Contenu principal -->
     <div class="flex-1 flex flex-col min-w-0">
+      <header class="hidden lg:flex items-center justify-between px-8 h-16 bg-white border-b border-slate-200/80">
+        <p class="text-xs font-medium text-slate-500">
+          Espace recrutement · {{ company?.name || 'Entreprise' }}
+        </p>
+        <div class="flex items-center gap-3">
+          <NotificationBell />
+          <span class="text-xs font-semibold text-slate-700">{{ authStore.displayName }}</span>
+        </div>
+      </header>
+
       <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
         <RouterView />
       </main>

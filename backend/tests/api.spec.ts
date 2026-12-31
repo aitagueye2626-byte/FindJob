@@ -265,6 +265,26 @@ describe('FindJob API — Authentification, Permissions & Parcours Métier', () 
     ).json();
     expect(pubList.data.jobs.some((j: { id: string }) => j.id === jobId)).toBe(true);
 
+    // 4b. La candidate saisit librement ses propres compétences dans son profil
+    const profRes = await fetch(`${baseUrl}/api/candidate/profile`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${candidateToken}`,
+      },
+      body: JSON.stringify({
+        firstName: 'Aïssatou',
+        lastName: 'Ba',
+        city: 'Dakar',
+        skillNames: ['Vue.js 3', 'Analyse Financière', 'TypeScript'],
+      }),
+    });
+    const profBody = await profRes.json();
+    expect(profRes.status).toBe(200);
+    expect(profBody.data.profile.skills.map((s: { name: string }) => s.name)).toEqual(
+      expect.arrayContaining(['Vue.js 3', 'Analyse Financière', 'TypeScript'])
+    );
+
     // 5. La candidate ajoute en favori puis postule
     const favRes = await fetch(`${baseUrl}/api/favorites/${jobId}`, {
       method: 'POST',
@@ -312,6 +332,33 @@ describe('FindJob API — Authentification, Permissions & Parcours Métier', () 
     const myApp = myApps.data.applications.find((a: { id: string }) => a.id === applicationId);
     expect(myApp.status).toBe('ACCEPTED');
     expect('internalNotes' in myApp).toBe(false);
+
+    // 6b. Vérification des notifications envoyées au recruteur (lors de la candidature) et au candidat (lors de la réponse)
+    const recNotifs = await (
+      await fetch(`${baseUrl}/api/notifications`, {
+        headers: { Authorization: `Bearer ${recruiterAToken}` },
+      })
+    ).json();
+    expect(recNotifs.data.unreadCount).toBeGreaterThanOrEqual(1);
+    expect(
+      recNotifs.data.notifications.some((n: { type: string }) => n.type === 'NEW_APPLICATION')
+    ).toBe(true);
+
+    const candNotifs = await (
+      await fetch(`${baseUrl}/api/notifications`, {
+        headers: { Authorization: `Bearer ${candidateToken}` },
+      })
+    ).json();
+    expect(candNotifs.data.unreadCount).toBeGreaterThanOrEqual(1);
+    expect(
+      candNotifs.data.notifications.some((n: { type: string }) => n.type === 'APPLICATION_STATUS')
+    ).toBe(true);
+
+    const readAllRes = await fetch(`${baseUrl}/api/notifications/read-all`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${candidateToken}` },
+    });
+    expect(readAllRes.status).toBe(200);
 
     // 7. Vérification que le journal d'audit Admin a enregistré les décisions
     const dash = await (

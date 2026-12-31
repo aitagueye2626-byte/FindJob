@@ -11,6 +11,7 @@ import recruiterRoutes from './routes/recruiterRoutes';
 import adminRoutes from './routes/adminRoutes';
 import fileRoutes from './routes/fileRoutes';
 import reportRoutes from './routes/reportRoutes';
+import notificationRoutes from './routes/notificationRoutes';
 import { errorHandler } from './middlewares/errorHandler';
 
 /**
@@ -77,6 +78,7 @@ app.use('/api/recruiter', recruiterRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/files', fileRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/notifications', notificationRoutes);
 app.use('/api', publicRoutes);
 
 // 5. Gestion propre des routes inexistantes (404)

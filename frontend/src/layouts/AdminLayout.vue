@@ -54,24 +54,24 @@ async function handleLogout(): Promise<void> {
       </button>
     </div>
 
-    <!-- Sidebar Indépendante Administrateur (Bleu nuit, fixe au scroll) -->
+    <!-- Sidebar Indépendante Administrateur (Ardoise sobre, fixe au scroll) -->
     <aside
-      class="w-full lg:w-68 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-brand-navy text-slate-200 flex-col justify-between shrink-0"
+      class="w-full lg:w-68 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-slate-900 text-slate-200 flex-col justify-between shrink-0"
       :class="sidebarOpen ? 'flex' : 'hidden lg:flex'"
     >
       <div>
         <div class="hidden lg:flex items-center gap-3 px-6 h-16 border-b border-white/10">
-          <div class="w-9 h-9 rounded-lg bg-brand-sky flex items-center justify-center">
+          <div class="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center">
             <ShieldCheck class="w-5 h-5 text-white" />
           </div>
           <div>
             <p class="font-bold text-white text-base leading-tight">FindJob Admin</p>
-            <p class="text-[11px] text-sky-300 font-medium">Supervision Plateforme</p>
+            <p class="text-[11px] text-slate-400 font-medium">Supervision Plateforme</p>
           </div>
         </div>
 
         <div class="px-5 py-3.5 border-b border-white/10">
-          <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 mb-1">
+          <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/10 text-slate-200 mb-1">
             Rôle ADMIN · Superviseur
           </span>
           <p class="text-xs text-slate-300 truncate">{{ authStore.user?.email }}</p>
@@ -83,7 +83,7 @@ async function handleLogout(): Promise<void> {
             :key="item.to"
             :to="item.to"
             class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition"
-            active-class="bg-brand-sky text-white font-semibold"
+            active-class="bg-white !text-slate-900 font-semibold hover:!bg-white hover:!text-slate-900"
             @click="sidebarOpen = false"
           >
             <component :is="item.icon" class="w-4 h-4 shrink-0" />

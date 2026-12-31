@@ -81,40 +81,38 @@ onMounted(async () => {
 
 <template>
   <div>
-    <!-- 1. GRAND HERO IMMERSIF AVEC L'IMAGE EN PLEIN BACKGROUND -->
+    <!-- 1. HERO SOBRE AVEC L'IMAGE EN PLEIN BACKGROUND -->
     <section
-      class="relative overflow-hidden bg-brand-navy text-white bg-cover bg-center"
+      class="relative overflow-hidden bg-slate-900 text-white bg-cover bg-center"
       style="background-image: url('/images/hero-recruitment.jpg')"
     >
-      <!-- Voile Bleu Nuit translucide equilibré pour bien voir l'image en arrière-plan tout en gardant le texte parfaitement net -->
       <div
-        class="absolute inset-0 bg-gradient-to-b from-brand-navy/75 via-brand-navy/68 to-brand-navy/85"
+        class="absolute inset-0 bg-gradient-to-b from-slate-900/75 via-slate-900/70 to-slate-900/85"
       />
 
       <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-20 sm:py-28 text-center">
         <span
-          class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-sky-200 border border-white/25 mb-6"
+          class="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md text-slate-100 border border-white/20 mb-6"
         >
           Recrutement au Sénégal &amp; à l'international
         </span>
 
         <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-tight mb-5">
-          Trouvez votre prochain emploi ou recrutez vos futurs talents sur
-          <span class="text-brand-sky-light">FindJob</span>
+          Trouvez votre prochain emploi ou recrutez vos futurs talents sur FindJob
         </h1>
 
-        <p class="text-base sm:text-lg text-slate-100/95 leading-relaxed max-w-2xl mx-auto mb-9">
+        <p class="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl mx-auto mb-9">
           Accédez à des offres vérifiées avec salaires transparents en <strong>FCFA</strong>,
           envoyez votre CV PDF en quelques clics et échangez directement avec les entreprises.
         </p>
 
-        <!-- Barre de recherche flottante en pilule -->
+        <!-- Barre de recherche sobre en pilule -->
         <form
           class="bg-white rounded-3xl sm:rounded-full p-2 shadow-2xl max-w-3xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
           @submit.prevent="handleHeroSearch"
         >
           <div class="flex-1 flex items-center gap-2.5 pl-4 pr-2 py-2.5">
-            <Search class="w-5 h-5 text-brand-sky shrink-0" />
+            <Search class="w-5 h-5 text-slate-400 shrink-0" />
             <input
               v-model="searchKeyword"
               type="text"
@@ -126,31 +124,31 @@ onMounted(async () => {
           <div
             class="sm:w-52 flex items-center gap-2 px-4 py-2.5 border-t sm:border-t-0 sm:border-l border-slate-200"
           >
-            <MapPin class="w-5 h-5 text-brand-sky shrink-0" />
+            <MapPin class="w-5 h-5 text-slate-400 shrink-0" />
             <input
               v-model="searchCity"
               type="text"
-              placeholder="Ville (ex: Dakar)"
+              placeholder="Ville (ex : Dakar)"
               class="w-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
-            class="rounded-2xl sm:rounded-full bg-brand-sky px-7 py-3 text-sm font-semibold text-white hover:bg-sky-500 transition cursor-pointer shrink-0"
+            class="rounded-2xl sm:rounded-full bg-slate-900 px-7 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition cursor-pointer shrink-0"
           >
             Rechercher
           </button>
         </form>
 
-        <!-- Suggestions rapides en pilules translucides sur l'image -->
+        <!-- Suggestions rapides sobres -->
         <div class="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs">
-          <span class="text-sky-200/90 font-medium mr-1">Recherches fréquentes :</span>
+          <span class="text-slate-300 font-medium mr-1">Recherches fréquentes :</span>
           <button
             v-for="tag in quickTags"
             :key="tag"
             type="button"
-            class="px-3.5 py-1 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-white font-medium transition cursor-pointer"
+            class="px-3.5 py-1 rounded-full bg-white/12 hover:bg-white/22 backdrop-blur-md border border-white/20 text-white font-medium transition cursor-pointer"
             @click="quickFilter(tag)"
           >
             {{ tag }}
@@ -159,31 +157,31 @@ onMounted(async () => {
       </div>
     </section>
 
-    <!-- 2. BANDEAU CHIFFRES CLÉS ÉPURÉ PLEINE LARGEUR -->
+    <!-- 2. BANDEAU CHIFFRES CLÉS -->
     <section class="bg-white border-b border-slate-200/80">
       <div
         class="max-w-6xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-y sm:divide-y-0 md:divide-x divide-slate-100"
       >
         <div>
-          <p class="font-display text-2xl sm:text-3xl font-bold text-brand-navy">
+          <p class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
             {{ initialLoading && jobStore.stats.publishedJobs === 0 ? '...' : jobStore.stats.publishedJobs }}
           </p>
           <p class="text-xs font-medium text-slate-500 mt-0.5">Offres disponibles</p>
         </div>
         <div>
-          <p class="font-display text-2xl sm:text-3xl font-bold text-brand-navy">
+          <p class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
             {{ initialLoading && jobStore.stats.activeCompanies === 0 ? '...' : jobStore.stats.activeCompanies }}
           </p>
           <p class="text-xs font-medium text-slate-500 mt-0.5">Entreprises partenaires</p>
         </div>
         <div>
-          <p class="font-display text-2xl sm:text-3xl font-bold text-brand-navy">
+          <p class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
             {{ initialLoading && jobStore.stats.candidatesCount === 0 ? '...' : jobStore.stats.candidatesCount }}
           </p>
           <p class="text-xs font-medium text-slate-500 mt-0.5">Candidats inscrits</p>
         </div>
         <div>
-          <p class="font-display text-2xl sm:text-3xl font-bold text-brand-sky">
+          <p class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
             {{ initialLoading && jobStore.stats.applicationsCount === 0 ? '...' : jobStore.stats.applicationsCount }}
           </p>
           <p class="text-xs font-medium text-slate-500 mt-0.5">Candidatures transmises</p>
@@ -191,58 +189,58 @@ onMounted(async () => {
       </div>
     </section>
 
-    <!-- 3. CATÉGORIES EN CAPSULES ÉQUILIBRÉES -->
+    <!-- 3. CATÉGORIES EN CAPSULES SOBRES -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-14">
       <div class="text-center max-w-2xl mx-auto mb-8">
-        <span class="text-xs font-bold uppercase tracking-wider text-brand-sky">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
           Domaines métiers
         </span>
-        <h2 class="font-display text-2xl sm:text-3xl font-bold text-brand-navy mt-1">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
           Explorer par catégorie
         </h2>
       </div>
 
-      <div class="flex flex-wrap justify-center gap-3">
+      <div class="flex flex-wrap justify-center gap-2.5">
         <RouterLink
           v-for="cat in jobStore.categories"
           :key="cat.id"
           :to="{ path: '/offres', query: { categoryId: cat.id } }"
-          class="inline-flex items-center gap-2.5 bg-white rounded-full border border-slate-200 px-4.5 py-2.5 text-sm font-semibold text-brand-navy hover:border-brand-sky hover:text-brand-sky shadow-2xs transition"
+          class="inline-flex items-center gap-2 bg-white rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-800 hover:border-slate-400 transition"
         >
           <span>{{ cat.name }}</span>
-          <span class="rounded-full bg-sky-50 text-brand-sky px-2.5 py-0.5 text-xs font-bold">
+          <span class="rounded-full bg-slate-100 text-slate-700 px-2 py-0.5 text-xs font-semibold">
             {{ cat.jobsCount }}
           </span>
         </RouterLink>
       </div>
     </section>
 
-    <!-- 4. DERNIÈRES OFFRES EN GRILLE 2 COLONNES AÉRÉE -->
+    <!-- 4. DERNIÈRES OFFRES EN GRILLE 2 COLONNES -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-16">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-brand-sky">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Opportunités récentes
           </span>
-          <h2 class="font-display text-2xl sm:text-3xl font-bold text-brand-navy mt-1">
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
             Dernières offres publiées
           </h2>
         </div>
         <RouterLink
           to="/offres"
-          class="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-4 py-2 text-sm font-semibold text-brand-navy hover:border-brand-sky hover:text-brand-sky transition self-start sm:self-auto"
+          class="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-800 hover:border-slate-400 transition self-start sm:self-auto"
         >
           <span>Voir toutes les offres</span>
           <ArrowRight class="w-4 h-4" />
         </RouterLink>
       </div>
 
-      <!-- Etat de chargement initial ou en cours -->
+      <!-- État de chargement initial ou en cours -->
       <div
         v-if="(initialLoading || jobStore.loading) && jobStore.jobs.length === 0"
         class="space-y-5"
       >
-        <div class="flex items-center justify-center gap-2.5 py-4 text-sm font-semibold text-brand-sky">
+        <div class="flex items-center justify-center gap-2.5 py-4 text-sm font-medium text-slate-600">
           <Loader2 class="w-5 h-5 animate-spin" />
           <span>Chargement des offres d'emploi en cours...</span>
         </div>
@@ -250,10 +248,10 @@ onMounted(async () => {
           <div
             v-for="n in 4"
             :key="n"
-            class="bg-white rounded-2xl border border-slate-200/80 p-6 space-y-4 animate-pulse"
+            class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 animate-pulse"
           >
             <div class="flex items-center gap-3.5">
-              <div class="w-12 h-12 rounded-2xl bg-slate-200 shrink-0" />
+              <div class="w-11 h-11 rounded-xl bg-slate-200 shrink-0" />
               <div class="space-y-2 flex-1">
                 <div class="h-3 w-28 rounded bg-slate-200" />
                 <div class="h-4 w-56 rounded bg-slate-200" />
@@ -281,16 +279,16 @@ onMounted(async () => {
     <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-16">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-brand-sky">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Employeurs vérifiés
           </span>
-          <h2 class="font-display text-2xl sm:text-3xl font-bold text-brand-navy mt-1">
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
             Entreprises partenaires
           </h2>
         </div>
         <RouterLink
           to="/entreprises"
-          class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-sky hover:underline"
+          class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-700 hover:underline"
         >
           <span>Toutes les entreprises</span>
           <ArrowRight class="w-4 h-4" />
@@ -305,10 +303,10 @@ onMounted(async () => {
           v-for="company in jobStore.companies.slice(0, 8)"
           :key="company.id"
           :to="`/entreprises/${company.id}`"
-          class="bg-white rounded-2xl border border-slate-200/90 p-5 hover:border-brand-sky/50 hover:shadow-md transition flex items-center gap-3.5"
+          class="bg-white rounded-2xl border border-slate-200 p-5 hover:border-slate-400 transition flex items-center gap-3.5"
         >
           <div
-            class="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-100 text-brand-navy font-display font-bold text-sm flex items-center justify-center shrink-0 overflow-hidden"
+            class="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 font-display font-bold text-sm flex items-center justify-center shrink-0 overflow-hidden"
           >
             <img
               v-if="company.logoUrl"
@@ -320,10 +318,10 @@ onMounted(async () => {
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1">
-              <p class="font-display font-bold text-brand-navy truncate">{{ company.name }}</p>
+              <p class="font-display font-bold text-slate-900 truncate">{{ company.name }}</p>
               <BadgeCheck
                 v-if="company.verificationStatus === 'VERIFIED'"
-                class="w-4 h-4 text-brand-sky shrink-0"
+                class="w-4 h-4 text-slate-600 shrink-0"
               />
             </div>
             <p class="text-xs text-slate-500 truncate mt-0.5">
@@ -337,10 +335,10 @@ onMounted(async () => {
     <!-- 6. TÉMOIGNAGES -->
     <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-16">
       <div class="text-center max-w-xl mx-auto mb-8">
-        <span class="text-xs font-bold uppercase tracking-wider text-brand-sky">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
           Retours d'expérience
         </span>
-        <h2 class="font-display text-2xl sm:text-3xl font-bold text-brand-navy mt-1">
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
           Ils utilisent FindJob
         </h2>
       </div>
@@ -349,14 +347,14 @@ onMounted(async () => {
         <article
           v-for="item in testimonials"
           :key="item.name"
-          class="bg-white rounded-2xl border border-slate-200/90 p-6 flex flex-col justify-between gap-4"
+          class="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between gap-4"
         >
           <div>
-            <Quote class="w-7 h-7 text-sky-200 mb-3" />
+            <Quote class="w-6 h-6 text-slate-300 mb-3" />
             <p class="text-sm text-slate-600 leading-relaxed">« {{ item.quote }} »</p>
           </div>
           <div class="pt-3 border-t border-slate-100">
-            <p class="font-display text-sm font-bold text-brand-navy">{{ item.name }}</p>
+            <p class="font-display text-sm font-bold text-slate-900">{{ item.name }}</p>
             <p class="text-xs text-slate-500">{{ item.role }}</p>
           </div>
         </article>
@@ -366,15 +364,15 @@ onMounted(async () => {
     <!-- 7. APPEL À L'ACTION FINAL -->
     <section v-if="!authStore.isAuthenticated" class="max-w-7xl mx-auto px-4 sm:px-6 pt-16">
       <div
-        class="relative overflow-hidden rounded-3xl bg-brand-navy text-white p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 bg-cover bg-center"
+        class="relative overflow-hidden rounded-3xl bg-slate-900 text-white p-8 sm:p-12 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 bg-cover bg-center"
         style="background-image: url('/images/hero-recruitment.jpg')"
       >
-        <div class="absolute inset-0 bg-brand-navy/85" />
+        <div class="absolute inset-0 bg-slate-900/85" />
         <div class="relative z-10 max-w-xl">
           <h2 class="font-display text-2xl sm:text-3xl font-bold mb-2">
             Prêt à rejoindre FindJob dès aujourd'hui ?
           </h2>
-          <p class="text-sm sm:text-base text-slate-200">
+          <p class="text-sm sm:text-base text-slate-300">
             Créez gratuitement votre profil candidat ou publiez vos premières offres en tant
             qu'entreprise recruteuse.
           </p>
@@ -382,13 +380,13 @@ onMounted(async () => {
         <div class="relative z-10 flex flex-wrap gap-3">
           <RouterLink
             to="/inscription/candidat"
-            class="rounded-full bg-brand-sky px-6 py-3 text-sm font-semibold text-white hover:bg-sky-500 transition"
+            class="rounded-full bg-white text-slate-900 px-6 py-3 text-sm font-semibold hover:bg-slate-100 transition"
           >
             Créer un compte Candidat
           </RouterLink>
           <RouterLink
             to="/inscription/recruteur"
-            class="rounded-full bg-white text-brand-navy px-6 py-3 text-sm font-semibold hover:bg-slate-100 transition"
+            class="rounded-full border border-white/30 bg-white/10 text-white px-6 py-3 text-sm font-semibold hover:bg-white/20 transition"
           >
             Espace Entreprise
           </RouterLink>

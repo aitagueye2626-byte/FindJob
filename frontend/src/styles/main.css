@@ -1,33 +1,31 @@
 @import "tailwindcss";
 
 /*
- * Identité visuelle FindJob
- * Style : Moderne, doux, aéré (boutons et barre de recherche en pilule, ombres soyeuses)
- * - Bleu nuit : couleur principale (brand-navy)
- * - Bleu clair : couleur secondaire (brand-sky)
- * - Blanc : arrière-plan des cartes
- * - Gris perle clair : arrière-plan général (#f6f8fb)
- * - Statuts : Vert (accepté), Orange (en attente), Rouge (refusé)
+ * Identité visuelle FindJob — Palette sobre & typographie unifiée (Outfit)
+ * - Ardoise foncée : couleur principale (#1e293b)
+ * - Ardoise moyenne : accent discret (#334155)
+ * - Blanc & Gris très doux (#f8fafc) : surfaces
+ * - Statuts réservés uniquement aux badges d'état (accepté, attente, refusé)
  */
 @theme {
-  --color-brand-navy: #0f213e;
-  --color-brand-navy-light: #1a355e;
-  --color-brand-sky: #0284c7;
-  --color-brand-sky-light: #38bdf8;
-  --color-status-accepted: #16a34a;
-  --color-status-pending: #ea580c;
-  --color-status-rejected: #dc2626;
+  --color-brand-navy: #1e293b;
+  --color-brand-navy-light: #334155;
+  --color-brand-sky: #334155;
+  --color-brand-sky-light: #cbd5e1;
+  --color-status-accepted: #15803d;
+  --color-status-pending: #b45309;
+  --color-status-rejected: #b91c1c;
 
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
-  --font-display: "Space Grotesk", "DM Sans", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-sans: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-display: "Outfit", system-ui, -apple-system, sans-serif;
+  --font-mono: "Outfit", system-ui, sans-serif;
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #f6f8fb;
-    color: #0f172a;
+    background-color: #f8fafc;
+    color: #1e293b;
   }
 
   h1,

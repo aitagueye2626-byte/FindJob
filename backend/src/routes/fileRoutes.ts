@@ -14,7 +14,7 @@ router.get(
   authenticate,
   async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { absolutePath, originalName } = await resolveProtectedCvFile(
+      const { buffer, absolutePath, originalName } = await resolveProtectedCvFile(
         req.user!,
         String(req.params.candidateId)
       );
@@ -24,7 +24,11 @@ router.get(
 
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `${disposition}; filename="${safeHeaderName}"`);
-      res.sendFile(absolutePath);
+      if (buffer) {
+        res.send(buffer);
+        return;
+      }
+      res.sendFile(absolutePath!);
     } catch (error) {
       next(error);
     }

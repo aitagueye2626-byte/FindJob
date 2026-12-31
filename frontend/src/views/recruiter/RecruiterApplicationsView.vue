@@ -45,7 +45,9 @@ async function handleQuickStatus(
       activeItem.value = updated;
       modalStatus.value = updated.status;
     }
-    notificationStore.success(`Statut mis à jour : ${APPLICATION_STATUS_LABELS[status]}`);
+    notificationStore.success(
+      `Statut mis à jour (${APPLICATION_STATUS_LABELS[status]}) — notification envoyée au candidat.`
+    );
   } catch (error) {
     notificationStore.error(extractApiError(error));
   }
@@ -59,7 +61,9 @@ async function handleSaveModal(): Promise<void> {
       internalNotes: modalNotes.value,
     });
     activeItem.value = updated;
-    notificationStore.success('Dossier de candidature et notes internes enregistrés.');
+    notificationStore.success(
+      'Dossier enregistré — le candidat est notifié en cas de changement de statut.'
+    );
   } catch (error) {
     notificationStore.error(extractApiError(error));
   }

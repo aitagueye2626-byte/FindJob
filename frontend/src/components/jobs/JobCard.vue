@@ -46,7 +46,7 @@ async function onToggleFavorite(): Promise<void> {
 
 <template>
   <article
-    class="group bg-white rounded-2xl border border-slate-200/90 p-6 hover:border-brand-sky/50 hover:shadow-lg hover:shadow-slate-900/5 transition-all flex flex-col justify-between gap-4"
+    class="group bg-white rounded-2xl border border-slate-200 p-6 hover:border-slate-400 hover:shadow-md transition-all flex flex-col justify-between gap-4"
   >
     <div>
       <!-- Ligne supérieure : Entreprise + Badge Contrat & Favori -->
@@ -54,7 +54,7 @@ async function onToggleFavorite(): Promise<void> {
         <div class="flex items-center gap-3.5 min-w-0">
           <RouterLink
             :to="`/entreprises/${job.company.id}`"
-            class="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-100 text-brand-navy font-display font-bold text-sm flex items-center justify-center shrink-0 overflow-hidden"
+            class="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 font-display font-bold text-sm flex items-center justify-center shrink-0 overflow-hidden"
           >
             <img
               v-if="job.company.logoUrl"
@@ -66,22 +66,22 @@ async function onToggleFavorite(): Promise<void> {
           </RouterLink>
 
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+            <div class="flex items-center gap-1.5 text-xs font-medium text-slate-500">
               <RouterLink
                 :to="`/entreprises/${job.company.id}`"
-                class="hover:text-brand-sky truncate"
+                class="hover:text-slate-900 truncate"
               >
                 {{ job.company.name }}
               </RouterLink>
               <BadgeCheck
                 v-if="job.company.verificationStatus === 'VERIFIED'"
-                class="w-3.5 h-3.5 text-brand-sky shrink-0"
+                class="w-3.5 h-3.5 text-slate-600 shrink-0"
                 title="Entreprise vérifiée"
               />
             </div>
             <RouterLink
               :to="`/offres/${job.id}`"
-              class="font-display text-lg font-bold text-brand-navy group-hover:text-brand-sky transition line-clamp-1 mt-0.5 block"
+              class="font-display text-lg font-bold text-slate-900 group-hover:underline line-clamp-1 mt-0.5 block"
             >
               {{ job.title }}
             </RouterLink>
@@ -90,7 +90,7 @@ async function onToggleFavorite(): Promise<void> {
 
         <div class="flex items-center gap-2 shrink-0">
           <span
-            class="rounded-full bg-sky-50 text-brand-sky border border-sky-200/70 px-3 py-1 text-xs font-bold"
+            class="rounded-full bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 text-xs font-semibold"
           >
             {{ CONTRACT_LABELS[job.contractType] }}
           </span>
@@ -100,8 +100,8 @@ async function onToggleFavorite(): Promise<void> {
             class="w-8 h-8 rounded-full border flex items-center justify-center transition cursor-pointer"
             :class="
               favoriteStore.isFavorite(job.id)
-                ? 'border-red-200 bg-red-50 text-red-500'
-                : 'border-slate-200 text-slate-400 hover:text-red-500 hover:bg-slate-50'
+                ? 'border-slate-900 bg-slate-900 text-white'
+                : 'border-slate-200 text-slate-400 hover:text-slate-800 hover:bg-slate-50'
             "
             :aria-label="
               favoriteStore.isFavorite(job.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'
@@ -116,7 +116,7 @@ async function onToggleFavorite(): Promise<void> {
       <!-- Localisation, Expérience & Salaire FCFA -->
       <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-600">
         <span class="inline-flex items-center gap-1.5">
-          <MapPin class="w-3.5 h-3.5 text-brand-sky" />
+          <MapPin class="w-3.5 h-3.5 text-slate-400" />
           {{ job.city }}, {{ job.country }}
         </span>
         <span class="inline-flex items-center gap-1.5">
@@ -124,7 +124,7 @@ async function onToggleFavorite(): Promise<void> {
           {{ EXPERIENCE_LABELS[job.experienceLevel] }}
         </span>
         <span
-          class="inline-flex items-center rounded-full bg-emerald-50 text-status-accepted px-3 py-0.5 font-semibold"
+          class="inline-flex items-center rounded-full bg-slate-100 text-slate-800 px-3 py-0.5 font-semibold"
         >
           {{ formatSalary(job.salaryMin, job.salaryMax, job.currency) }}
         </span>
@@ -135,12 +135,12 @@ async function onToggleFavorite(): Promise<void> {
         {{ job.description }}
       </p>
 
-      <!-- Compétences en pilules légères -->
+      <!-- Compétences -->
       <div v-if="job.skills?.length" class="mt-3.5 flex flex-wrap gap-1.5">
         <span
           v-for="skill in job.skills.slice(0, 4)"
           :key="skill.id"
-          class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium"
+          class="text-xs px-2.5 py-0.5 rounded-md bg-slate-50 border border-slate-200 text-slate-600 font-medium"
         >
           {{ skill.name }}
         </span>
@@ -152,7 +152,7 @@ async function onToggleFavorite(): Promise<void> {
       <span>Publiée le {{ formatDateFr(job.createdAt) }}</span>
       <RouterLink
         :to="`/offres/${job.id}`"
-        class="inline-flex items-center gap-1 rounded-full bg-slate-100 group-hover:bg-brand-navy group-hover:text-white px-3.5 py-1.5 text-xs font-semibold text-brand-navy transition"
+        class="inline-flex items-center gap-1 rounded-full bg-slate-100 group-hover:bg-slate-900 group-hover:text-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 transition"
       >
         <span>Voir l'offre</span>
         <ArrowRight class="w-3.5 h-3.5" />
